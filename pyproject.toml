@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "notari"
-version = "0.5.5"
+version = "0.6.0"
 description = "Policy gate for Git changes with a signed evidence trail; not a security control against a hostile PR author."
 readme = "README.md"
 license = "MIT"

@@ -627,14 +627,26 @@ def _replayed_contract_reason(root: Path, contract: Contract, env: dict[str, str
             "checkout; cannot rule out a replayed contract"
         )
     try:
-        raw, _ = _git_capture(
+        entry, entry_truncated = _git_capture(
+            ["git", "ls-tree", "--full-tree", target, "--", ".notari/contract.json"],
+            root,
+            timeout=timeout,
+            max_bytes=1_024,
+        )
+        if not entry and not entry_truncated:
+            return None  # the target tree has no contract yet
+        if entry_truncated:
+            raise VerifyError("target contract tree entry exceeded the read limit")
+        raw, raw_truncated = _git_capture(
             ["git", "cat-file", "blob", f"{target}:.notari/contract.json"],
             root,
             timeout=timeout,
             max_bytes=1_000_000,
         )
+        if raw_truncated:
+            raise VerifyError("target contract exceeded the read limit")
     except VerifyError:
-        return None  # the target branch has no contract yet
+        return "could not read the target branch's contract; cannot rule out a replayed contract"
     try:
         prior = str(json.loads(raw)["created_at"])
         older = datetime.fromisoformat(contract.created_at) < datetime.fromisoformat(prior)
@@ -1144,7 +1156,8 @@ def verify(
     # History channel: the added lines of every commit in base..candidate, not only
     # the net diff. A secret committed and removed later in the same change never
     # shows in the net diff but stays in the change's Git history (audit s14).
-    # Only reports a (path, pattern) the other channels did not already find.
+    # Keep distinct confidence levels for a path and pattern. A review-tier
+    # finding in the final diff must not hide a blocking finding in history.
     history_secret_findings: list[policy.SecretFinding] = []
     if base is not None and base != _EMPTY_TREE:
         try:
@@ -1153,6 +1166,7 @@ def verify(
                     "git",
                     "log",
                     "-p",
+                    "--diff-merges=first-parent",
                     "--format=",
                     "--no-ext-diff",
                     "--no-textconv",
@@ -1178,15 +1192,16 @@ def verify(
                     "intermediate commit"
                 )
             reported = {
-                (f.path, f.pattern_name)
+                (f.path, f.pattern_name, _confidence_of(f))
                 for f in (*evaluation.secret_findings, *blob_secret_findings)
             }
             for df in policy.parse_unified_diff(history_text):
                 for lineno, line in df.added_lines:
                     for hit in _secrets.scan(line):
-                        if (df.path, hit.pattern_name) in reported:
+                        history_key = (df.path, hit.pattern_name, hit.confidence)
+                        if history_key in reported:
                             continue
-                        reported.add((df.path, hit.pattern_name))
+                        reported.add(history_key)
                         history_secret_findings.append(
                             policy.SecretFinding(
                                 path=df.path,

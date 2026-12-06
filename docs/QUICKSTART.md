@@ -14,8 +14,16 @@ uvx notari scan --base main --no-passport
 
 Replace `main` if your change targets a different branch. Staged, unstaged and
 untracked files are outside this comparison. PASS and NEEDS_REVIEW exit 0, BLOCK
-exits 1, and a scan error exits 2. Leave out `--no-passport` if you want JSON and
-Markdown evidence in the repository's `.notari/` directory.
+exits 1, and a scan error exits 2. To save unsigned JSON and Markdown evidence
+in `.notari/` and explain the result, use the same `uvx` invocation for both commands.
+
+```bash
+uvx notari scan --base main
+uvx notari explain
+```
+
+A scan PASS means the enabled checks found nothing to flag. Human approval
+of a change is a separate decision.
 
 ## GitHub Actions
 
@@ -81,7 +89,8 @@ and muddies your first verdict, so land the boundary first (`begin` warns you
 if you forget):
 
 ```bash
-git add .notari .gitignore .github/workflows/notari-change-control.yml
+git add .gitignore .github/workflows/notari-change-control.yml \
+  .notari/perimeter.json .notari/perimeter.sig .notari/approvers/human.pub
 git commit -m "notari: signed boundary and workflow"
 
 notari begin "add rate limiting to the API" \
@@ -90,8 +99,12 @@ notari begin "add rate limiting to the API" \
   --expires-in 7 \
   --repo owner/name
 
-git add .notari && git commit -m "notari: open task contract"
+git add .notari/contract.json .notari/contract.sig
+git commit -m "notari: open task contract"
 ```
+
+For the GitHub workflow, put these two setup commits on the PR's target branch
+before opening the test PR. The example uses `main` as the target.
 
 `--repo` binds the contract to one repository so it cannot be replayed elsewhere, and
 it is required for `--strict` to accept the contract, so include it now even though the
@@ -114,9 +127,10 @@ the agent cannot forge.)
 ## 4. Watch a good change PASS
 
 ```bash
+git switch -c notari-demo
 mkdir -p src/api
 echo "rate_limit = 100" >> src/api/limits.py
-git add -A && git commit -m "in-scope change"
+git add src/api/limits.py && git commit -m "in-scope change"
 notari verify
 ```
 
@@ -135,20 +149,15 @@ separate gate signing key.
 ## 5. Watch a bad change get blocked
 
 ```bash
-# An agent edits a workflow it was never scoped to touch, in a NEW commit
-# on top of the base the contract recorded:
-echo "# tampered" >> .github/workflows/notari-change-control.yml
-git add -A && git commit -m "sneaky workflow edit"
-
+git switch -c notari-demo-blocked
+echo "A change outside src/api" > notari-demo-notes.txt
+git add notari-demo-notes.txt && git commit -m "out-of-scope change"
 notari verify
 ```
 
-You get a **BLOCK** with a Change Passport that names the exact forbidden surface.
-(If instead you see a PASS with a warning that "the diff is empty," the bad change
-landed in the same commit as the contract base, make it a separate commit on top,
-as above, so there is a diff to check.)
-Try the same with an out-of-scope file, or a line like `AWS_SECRET_ACCESS_KEY=...`,
-and you will see the scope and secret findings respectively.
+You get a **BLOCK** with a Change Passport that identifies the out-of-scope file.
+Keep this commit on its demo branch so you can still open the passing PR from
+`notari-demo`.
 
 ## 6. Explain the failure and fix it with your agent
 
@@ -198,14 +207,33 @@ a boundary, the agent runs as you and can read it. `notari status` reports:
   an approver key in the environment, and a pinned workflow. Confirm the
   secrets and required status check in GitHub.
 
-To reach 🟢 you move three things off the machine (Notari prints the commands):
+Set the gate signing key and the two public keys in GitHub. Run these commands
+with GitHub CLI authenticated from a clone of the target repo.
 
 ```bash
 gh secret set NOTARI_GATE_KEY < .notari/keys/gate.pem
 gh secret set NOTARI_APPROVER_PUBKEYS < .notari/keys/approver.pub
 gh variable set NOTARI_GATE_PUBKEYS < .notari/keys/gate.pub
-# then delete the local private keys, and make the `notari/change-control`
-# status check REQUIRED in branch protection on main.
+```
+
+Keep the approver private key in a trusted location outside the agent's
+environment so you can sign future contracts. Keep the gate private key in
+GitHub Secrets and remove its local copy after setup. Never stage either key.
+
+Push the two setup commits to the target branch and open a PR from `notari-demo`.
+Confirm that GitHub posts a passing `notari/change-control` status on the PR
+head, then require that status on the target branch. For the blocked case,
+open a separate PR from `notari-demo-blocked` and check that the required status
+prevents the merge.
+
+From the passing Actions run, download the artifact named
+`notari-change-passport-<job>-<attempt>` and extract `passport.json`. A reviewer
+can verify it with the gate public key obtained from the repository owner and
+the PR head SHA reported by GitHub.
+
+```bash
+notari verify-passport path/to/passport.json --gate-key path/to/trusted-gate.pub \
+  --head-sha "$(gh pr view notari-demo --json headRefOid --jq .headRefOid)"
 ```
 
 ## 9. Confirm your environment

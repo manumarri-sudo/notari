@@ -416,6 +416,13 @@ fi
 #    are runner-owned append files outside the checkout, so a later abort cannot
 #    unwrite what was already appended.
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  # Archive the signature-checked JSON from the private working directory.
+  # The checkout copy is for local inspection and is never an upload source.
+  if [[ "$MODE" == "boundary" && -n "${NOTARI_GATE_PUBKEYS:-}" && -n "${RUNNER_TEMP:-}" ]]; then
+    archive_dir=$(mktemp -d "$RUNNER_TEMP/notari-passport.XXXXXXXX")
+    cp -- "$PASSPORT_JSON" "$archive_dir/passport.json"
+    printf 'passport_path=%s\n' "$archive_dir/passport.json" >>"$GITHUB_OUTPUT"
+  fi
   {
     echo "verdict=$VERDICT"
     echo "exit_code=$EXIT_CODE"

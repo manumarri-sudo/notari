@@ -37,16 +37,21 @@ uvx notari scan --base main --no-passport
 | BLOCK | The scan found a blocking change or could not complete its coverage. | 1 |
 | Error | The command could not produce a verdict. | 2 |
 
-The scan compares commits. Commit the changes you want included. Omit
-`--no-passport` to save the unsigned JSON and Markdown evidence in `.notari/`.
-Run `notari explain` to see the findings and suggested fixes.
+The scan compares commits. Commit the changes you want included. To save the
+unsigned JSON and Markdown evidence in `.notari/` and see the findings and
+suggested fixes, run both commands through `uvx`.
+
+```bash
+uvx notari scan --base main
+uvx notari explain
+```
 
 ## Add it to GitHub
 
-Copy the [scan workflow](docs/scan-workflow.yml) into
+Copy the [scan workflow](https://github.com/manumarri-sudo/notari/blob/main/docs/scan-workflow.yml) into
 `.github/workflows/notari-scan.yml` on your default branch. It fetches the
 candidate commit for inspection and posts `notari/scan` to the PR head.
-Follow the [GitHub setup in the quickstart](docs/QUICKSTART.md#github-actions)
+Follow the [GitHub setup in the quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#github-actions)
 to verify the status and set it as required. Repositories with GitHub Actions
 event restrictions may need a workflow-specific policy.
 
@@ -61,7 +66,8 @@ the trusted gate public key and `--head-sha` set to the expected PR head to
 verify that evidence. Without `--head-sha`, a valid passport for any commit
 verifies. Strict mode requires the contract to expire within 30 days and, in
 CI, rejects a contract older than the one on the target branch.
-The [signed quickstart](docs/QUICKSTART.md#install) walks through this setup.
+The [signed quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+walks through this setup.
 
 ## Local hooks and audit
 

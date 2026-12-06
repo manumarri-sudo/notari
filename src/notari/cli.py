@@ -1330,7 +1330,7 @@ def init_cmd(
     out.print(
         "[dim](a key on this laptop is readable by the agent, these move trust off-box):[/dim]"
     )
-    out.print("  1. Set CI secrets, then delete the local private keys:")
+    out.print("  1. Set the CI secrets and public-key variable:")
     out.print(
         f"     [dim]gh secret set NOTARI_GATE_KEY < {keys_shown / 'gate.pem'}[/dim]",
         soft_wrap=True,
@@ -1343,7 +1343,11 @@ def init_cmd(
         f"     [dim]gh variable set NOTARI_GATE_PUBKEYS < {keys_shown / 'gate.pub'}[/dim]",
         soft_wrap=True,
     )
-    out.print("     [dim](better: keep the approver key on a YubiKey/HSM, never on disk)[/dim]")
+    out.print(
+        "     Keep the approver private key off the agent's machine for future signing. "
+        "Store it safely before removing the working copy, and never upload it to CI."
+    )
+    out.print("     Remove the local gate private key once the CI secret is set.")
     out.print(
         "  2. The workflow uses [bold]pull_request_target[/bold] and SHA-pinned actions (already set)."
     )

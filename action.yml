@@ -63,7 +63,7 @@ inputs:
       Action release was cut from. The Change Control engine (notari begin/verify)
       requires >=0.3.0; earlier versions do not contain it.
     required: false
-    default: "==0.5.5"
+    default: "==0.6.0"
   install-from-source:
     description: "Install notari from this checked-out repo instead of PyPI (used for dogfooding)."
     required: false
@@ -197,3 +197,11 @@ runs:
         # shadow a trusted import even though cwd is the checkout.
         cd -- "$NOTARI_CHECKOUT_PATH"
         bash "$NOTARI_ACTION_PATH/scripts/notari-passport.sh"
+
+    - name: Upload verified Change Passport
+      if: ${{ !cancelled() && steps.verify.outputs.passport_path != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      with:
+        name: notari-change-passport-${{ github.job }}-${{ github.run_attempt }}
+        path: ${{ steps.verify.outputs.passport_path }}
+        if-no-files-found: error
