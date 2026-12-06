@@ -32,6 +32,7 @@ uvx notari scan --base main --no-passport
 The scan flags workflow edits and checks added lines against
 26 vendor-format secret patterns. It also flags tests, CI, lockfiles, Git
 configuration, and agent instructions for review.
+The report shows the merge base and head commits it scanned.
 
 | Result | What it means | Exit |
 | --- | --- | --- |
@@ -57,6 +58,7 @@ You can share what you tried or where you got stuck in the [issue tracker](https
 Copy the [scan workflow](https://github.com/manumarri-sudo/notari/blob/main/docs/scan-workflow.yml) into
 `.github/workflows/notari-scan.yml` on your default branch. It fetches the
 candidate commit for inspection and posts `notari/scan` to the PR head.
+Open **Details** on the status to see the findings in GitHub Actions.
 Follow the [GitHub setup in the quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#github-actions)
 to verify the status and set it as required. Repositories with GitHub Actions
 event restrictions may need a workflow-specific policy.

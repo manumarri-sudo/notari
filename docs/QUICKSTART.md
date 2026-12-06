@@ -12,8 +12,10 @@ run this in a Git repository on a branch with a committed change:
 uvx notari scan --base main --no-passport
 ```
 
-Replace `main` if your change targets a different branch. Staged, unstaged and
-untracked files are outside this comparison. PASS and NEEDS_REVIEW exit 0, BLOCK
+Replace `main` if your change targets a different branch. If you omit `--base`
+on a branch that tracks its own pushed copy, Notari tries the default branch.
+The report shows the merge base and head it actually scanned. Staged, unstaged
+and untracked files are outside this comparison. PASS and NEEDS_REVIEW exit 0, BLOCK
 exits 1, and a scan error exits 2. To save unsigned JSON and Markdown evidence
 in `.notari/` and explain the result, use the same `uvx` invocation for both commands.
 
@@ -31,6 +33,7 @@ of a change is a separate decision.
    `.github/workflows/notari-scan.yml` on the default branch. Adjust its branch
    filter if pull requests target a branch other than `main`.
 2. Open a test PR and verify that GitHub posts `notari/scan` on the head commit.
+   Open **Details** on that status to see the findings in the Actions run.
    Then make that status required in a ruleset or branch protection.
 3. Try a disposable PR that edits a workflow. Expect a BLOCK and confirm
    GitHub refuses the merge while the status is required.

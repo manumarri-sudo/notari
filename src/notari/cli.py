@@ -335,7 +335,7 @@ def scan_cmd(
         typer.Option(
             "--base",
             help="base ref the pull request targets (default: NOTARI_BASE_SHA, then the "
-            "branch upstream, origin/HEAD, origin/main, main, master).",
+            "a different tracked branch or the default branch).",
         ),
     ] = None,
     head: Annotated[

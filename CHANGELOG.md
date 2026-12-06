@@ -6,6 +6,9 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 
 - Document the full first-run scan and GitHub setup. Unsigned scan output reports
   scan findings without implying human approval.
+- Infer the repository's default branch when a feature branch tracks its own
+  pushed copy, and show the commits scanned at the top of the report.
+- Link each Notari GitHub commit status to the Actions run with its findings.
 - Upload the verified, signed Change Passport as a GitHub Actions artifact and
   fail the default scan workflow when the result needs review.
 - Narrow the signed policy boundary, require a current bounded contract, and

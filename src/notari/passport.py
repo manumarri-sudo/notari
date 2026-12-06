@@ -147,6 +147,24 @@ def render_markdown(
         lines.append(f"- {_md_text(r)}")
     lines.append("")
 
+    # Escape commit fields before rendering them, including unvalidated input.
+    commit_range = [
+        f"- **Base commit:** `{_md_code(_short(result.base_commit))}`",
+        f"- **Head commit:** `{_md_code(_short(result.head_commit))}`",
+    ]
+    if c.task_source == "scan":
+        lines.extend(
+            [
+                "## Scan scope",
+                "",
+                "Checks run against committed changes without a task contract. "
+                "The base commit is the merge base with the target ref.",
+                "",
+                *commit_range,
+                "",
+            ]
+        )
+
     # Action block, only when there's something to act on (BLOCK / NEEDS_REVIEW).
     if d["remediations"]:
         lines.append("## What to do next")
@@ -195,16 +213,7 @@ def render_markdown(
 
     from notari.policy import scope_is_unrestricted
 
-    if c.task_source == "scan":
-        lines.extend(
-            [
-                "## Scan scope",
-                "",
-                "Checks run against committed changes without a task contract.",
-                "",
-            ]
-        )
-    else:
+    if c.task_source != "scan":
         lines.extend(["## Contract", "", f"- **Task:** {_md_text(c.task)}"])
         lines.append(f"- **Contract id:** `{_md_code(c.contract_id)}`")
         if c.approved_by:
@@ -216,13 +225,7 @@ def render_markdown(
         else:
             scope = ", ".join(f"`{_md_code(p)}`" for p in c.allowed_paths)
         lines.append(f"- **Approved scope:** {scope}")
-    # base/head commit come from the contract / repo and are normally validated
-    # hex SHAs, but a crafted contract can carry arbitrary text there before
-    # validation, so neutralize before it lands in a code span (re-review defect
-    # 6): a bare backtick would otherwise close the span and inject markdown.
-    lines.append(f"- **Base commit:** `{_md_code(_short(result.base_commit))}`")
-    lines.append(f"- **Head commit:** `{_md_code(_short(result.head_commit))}`")
-    lines.append("")
+        lines.extend([*commit_range, ""])
 
     # Collapse the raw evidence/trust detail so the PR summary stays scannable:
     # the verdict + action block are what a reader needs first; the full

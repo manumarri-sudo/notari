@@ -473,14 +473,18 @@ import json, os, sys, urllib.request
 state, desc, sha, context = sys.argv[1:]
 repo = os.environ["GITHUB_REPOSITORY"]
 token = os.environ["GITHUB_TOKEN"]
-body = json.dumps({
+payload = {
     "state": state,
     "description": desc,
     "context": context,
-}).encode()
+}
+server = os.environ.get("GITHUB_SERVER_URL", "").rstrip("/")
+run_id = os.environ.get("GITHUB_RUN_ID", "")
+if server.startswith("https://") and run_id.isascii() and run_id.isdecimal():
+    payload["target_url"] = f"{server}/{repo}/actions/runs/{run_id}"
 req = urllib.request.Request(
     f"https://api.github.com/repos/{repo}/statuses/{sha}",
-    data=body,
+    data=json.dumps(payload).encode(),
     method="POST",
     headers={
         "Authorization": f"Bearer {token}",

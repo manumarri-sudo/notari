@@ -30,10 +30,8 @@ SCAN_TASK_SOURCE = "scan"
 SCAN_TASK = "scan: secrets, gate tamper, sensitive surfaces (no contract)"
 SCAN_CONTRACT_ID = "scan"
 
-# Where the base comes from when the caller gives none, in order. CI sets
-# NOTARI_BASE_SHA from the pull request; a developer on a branch usually has an
-# upstream; the rest are the common default-branch names.
-_BASE_FALLBACKS: tuple[str, ...] = ("@{upstream}", "origin/HEAD", "origin/main", "main", "master")
+# Common target refs when the caller and CI do not specify one.
+_DEFAULT_BASE_REFS: tuple[str, ...] = ("origin/HEAD", "origin/main", "main", "master")
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -69,7 +67,21 @@ def resolve_base(root: Path, base: str | None, env: dict[str, str]) -> str:
     # falling through to a default branch would scan a different diff than the
     # one asked for, and a shallow checkout would turn that into a quiet PASS.
     explicit = base or env.get("NOTARI_BASE_SHA", "")
-    candidates = [explicit] if explicit else list(_BASE_FALLBACKS)
+    candidates: tuple[str, ...]
+    if explicit:
+        candidates = (explicit,)
+    else:
+        branch = _git(root, "symbolic-ref", "--quiet", "--short", "HEAD")
+        # A branch that tracks its own pushed copy rarely opens a PR against
+        # that copy. Prefer the default target while honoring a different
+        # explicitly tracked branch and the caller's base overrides.
+        tracking_same_branch = branch and (
+            _git(root, "config", "--get", f"branch.{branch}.merge") == f"refs/heads/{branch}"
+        )
+        if tracking_same_branch:
+            candidates = (*_DEFAULT_BASE_REFS, "@{upstream}")
+        else:
+            candidates = ("@{upstream}", *_DEFAULT_BASE_REFS)
     for ref in candidates:
         if not ref:
             continue
