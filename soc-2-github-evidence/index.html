@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOC 2 Change Management Evidence from GitHub | Notari</title>
+  <meta name="description" content="Export signed GitHub pull request scope checks for SOC 2 change management. Verify the checked commit, review evidence gaps, and pair the export with GitHub records.">
+  <link rel="canonical" href="https://manumarri-sudo.github.io/notari/soc-2-github-evidence/">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/">Agent governance</a><a href="../soc-2-github-evidence/" aria-current="page">SOC 2 evidence</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
+  <main id="main" class="shell guide">
+    <h1>SOC 2 change management evidence from GitHub</h1>
+    <p class="lead">When a reviewer samples a merged pull request, a signed Notari Change Passport can show which task scope was checked, which commit the check ran on, and the verdict. Use it as supporting evidence for change management alongside the review, test, and deployment records the reviewer requests.</p>
+    <p>CC8.1 addresses how an organization authorizes, documents, tests, approves, and implements changes. The passport records Notari's scope check for a particular commit. Keep the corresponding GitHub approvals, CI results, change tickets, and deployment records in your evidence set. <a href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022">AICPA Trust Services Criteria, CC8.1</a></p>
+
+    <h2>Export one repository and review window</h2>
+    <p>Start with a repository that runs <a href="../ai-coding-agent-governance/">signed Notari change control</a>. Install <a href="https://pypi.org/project/notari/0.7.0/">Notari 0.7.0</a> or later and obtain the trusted gate public keys from the repository owner. Set <code>GH_TOKEN</code> or <code>GITHUB_TOKEN</code> to a repository-scoped credential with read access to Actions, pull requests, and commit statuses.</p>
+    <p>Choose the UTC merge-date window. The start date is inclusive and the end date is exclusive, so this example covers merges in October.</p>
+    <pre><code>notari audit pr-pack --repo owner/repo \
+  --since 2026-10-01 --until 2026-11-01 \
+  --gate-key /path/to/trusted-gate.pub \
+  --output notari-pr-audit-pack.zip</code></pre>
+    <p>Repeat <code>--gate-key</code> for earlier keys you still trust. For a recurring export, the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md#set-up-the-github-workflow">GitHub Actions setup</a> uses the repository token and the configured trusted gate public keys. Run it on demand or use the weekly schedule.</p>
+
+    <h2>Read the coverage before submitting the export</h2>
+    <dl>
+      <dt><code>passports/&lt;PR number&gt;/passport.json</code></dt>
+      <dd>The original signed record for a covered PR. It binds the Notari verdict to the repository and checked commit.</dd>
+      <dt><code>manifest.json</code></dt>
+      <dd>The repository and date range, merged PRs, final head commits, and evidence coverage. Verified entries point to their workflow runs.</dd>
+      <dt><code>README.md</code> in the ZIP</dt>
+      <dd>The human-readable PR coverage report, with links to the signed records and workflow runs where available.</dd>
+    </dl>
+    <p>The ZIP and manifest are unsigned snapshots. Each included passport carries its own signature. A missing or expired artifact, unverified identity, or signature failure appears as a coverage gap. Keep gaps visible and use the original GitHub records where reviewers need support for a sampled change.</p>
+    <p>See the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md">Notari audit pack guide</a> for workflow setup, key rotation, and how to interpret links between a PR and a workflow run. The <a href="https://github.com/manumarri-sudo/notari/blob/main/skills/notari-pr-audit/SKILL.md">Notari audit evidence skill</a> can guide an agent through the same export.</p>
+  </main>
+</body>
+</html>

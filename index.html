@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notari | AI Coding Agent Governance for GitHub</title>
+  <meta name="description" content="Keep AI coding agents within human-approved file scope on GitHub pull requests. Verify signed change checks and export evidence for SOC 2 change management.">
+  <link rel="canonical" href="https://manumarri-sudo.github.io/notari/">
+  <link rel="stylesheet" href="site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Notari | AI Coding Agent Governance for GitHub">
+  <meta property="og:description" content="Check GitHub pull requests against the files a human approved for an AI coding task. Keep signed evidence for change reviews and audits.">
+  <meta property="og:url" content="https://manumarri-sudo.github.io/notari/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Notari",
+      "url": "https://manumarri-sudo.github.io/notari/",
+      "description": "Open-source AI coding agent governance for GitHub pull requests using signed task scope and verifiable change evidence.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS",
+      "downloadUrl": "https://pypi.org/project/notari/",
+      "isAccessibleForFree": true,
+      "license": "https://github.com/manumarri-sudo/notari/blob/main/LICENSE"
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell nav">
+      <a class="wordmark" href="./" aria-current="page">Notari</a>
+      <nav aria-label="Primary">
+        <a href="ai-coding-agent-governance/">Agent governance</a>
+        <a href="soc-2-github-evidence/">SOC 2 evidence</a>
+        <a href="https://github.com/manumarri-sudo/notari">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="home-title">
+      <div>
+        <h1 id="home-title">Keep AI coding agent changes in scope</h1>
+        <p class="lead">Notari brings agent governance to GitHub pull requests. A human approves the task and its allowed files, then a required signed check can block changes outside that scope before merge.</p>
+        <p>With gate signing configured, reviewers get a verifiable record for the exact commit that was checked.</p>
+        <div class="actions">
+          <a class="button" href="ai-coding-agent-governance/">Set up a scope check</a>
+          <a href="https://pypi.org/project/notari/">Get Notari on PyPI</a>
+        </div>
+      </div>
+      <aside class="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title">A UI fix stays a UI fix</h2>
+        <p>Approve changes under <code>src/ui/**</code>. If the PR also edits <code>.github/workflows/deploy.yml</code>, the signed check can flag the extra edit before it merges.</p>
+        <p><code>notari agent-brief</code> tells the coding agent what it can change before work starts.</p>
+      </aside>
+    </section>
+    <section class="paths" aria-label="Notari guides">
+      <article>
+        <h2><a href="ai-coding-agent-governance/">AI coding agent governance on GitHub</a></h2>
+        <p>Give an agent approved file scope, enforce it on pull requests, and respond to a finding.</p>
+      </article>
+      <article>
+        <h2><a href="soc-2-github-evidence/">GitHub change evidence for SOC 2</a></h2>
+        <p>Export signed checks for merged PRs and see which changes have missing evidence.</p>
+      </article>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md">Security model</a>
+    <a href="https://github.com/manumarri-sudo/notari/releases">Releases</a>
+    <span>Open-source alpha</span>
+  </footer>
+</body>
+</html>
