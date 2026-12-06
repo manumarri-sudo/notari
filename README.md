@@ -1,34 +1,37 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manumarri-sudo/notari/main/docs/assets/notari-mark-dark.svg">
-  <img src="https://raw.githubusercontent.com/manumarri-sudo/notari/main/docs/assets/notari-mark.svg" alt="" width="38">
+  <img src="https://raw.githubusercontent.com/manumarri-sudo/notari/main/docs/assets/notari-mark.svg" alt="Notari logo" width="38">
 </picture>
 
-# Notari
+# Notari, a GitHub PR policy gate for AI coding agents
 
-Notari is an open-source alpha for reviewing committed Git changes. It is
-a policy gate with a signed evidence trail, not a security control against a
-hostile pull request author. It catches careless agent changes; a PR author
-who is trying to evade it can get past it (see [Known limitations](#known-limitations)).
+Notari helps you review AI-authored pull requests before merge. Scan the Git
+diff for secret patterns and sensitive paths, or set up signed file-scope
+approval so GitHub Actions can block changes outside the paths a human approved
+for the task. With a gate signing key configured, reviewers can download a
+signed Change Passport and verify it against the PR commit.
 
-Its scan flags workflow edits, checks added lines against
-26 vendor-format secret patterns, and flags test, CI, lockfile, git-config and
-agent-instruction changes for review. Other governance files (CODEOWNERS, dependabot config,
-`requirements.txt`, Makefile, Dockerfile) are not flagged. An optional signed
-boundary checks the changed paths against the paths a human signed for a task.
+Notari is open-source alpha software for cooperative PR workflows. The
+[known limitations](https://github.com/manumarri-sudo/notari#known-limitations)
+explain what the scan can miss and what trust the signing environment requires.
 
 [![PyPI](https://img.shields.io/pypi/v/notari.svg)](https://pypi.org/project/notari/)
 [![CI](https://github.com/manumarri-sudo/notari/actions/workflows/ci.yml/badge.svg)](https://github.com/manumarri-sudo/notari/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/manumarri-sudo/notari/blob/main/LICENSE)
 
 ## Try the scan
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS
-or Linux. Run this from a Git branch with a committed change and substitute the
-branch it targets if that branch is named something other than `main`.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or
+Linux, run this from a branch with a committed change. Substitute your PR's
+target branch for `main` if needed.
 
 ```bash
 uvx notari scan --base main --no-passport
 ```
+
+The scan flags workflow edits and checks added lines against
+26 vendor-format secret patterns. It also flags tests, CI, lockfiles, Git
+configuration, and agent instructions for review.
 
 | Result | What it means | Exit |
 | --- | --- | --- |
@@ -45,6 +48,9 @@ suggested fixes, run both commands through `uvx`.
 uvx notari scan --base main
 uvx notari explain
 ```
+
+If Notari helps you review a PR, [star it on GitHub](https://github.com/manumarri-sudo/notari).
+You can share what you tried or where you got stuck in the [issue tracker](https://github.com/manumarri-sudo/notari/issues).
 
 ## Add it to GitHub
 
@@ -81,8 +87,8 @@ The chain key lives in `~/.notari/key`, readable by the user the agent runs
 as, so the log is not evidence against that agent. The CLI sends no telemetry
 by default.
 
-The [security model](docs/SECURITY-MODEL.md) describes the rule coverage, key
-placement and local-hook limits. A scan PASS describes the checks applied to
+The [security model](https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md)
+describes rule coverage, key placement, and local-hook limits. A scan PASS describes the checks applied to
 the Git change. Human review remains necessary for the behavior of the code.
 Keep private keys separate from an agent's working environment.
 
@@ -103,6 +109,8 @@ These were confirmed by an external audit (2026-11-10) and are not fixed:
   tokens (in a `name = value` line they are rated NEEDS_REVIEW at most), and
   it does not decode split, base64, hex or compressed secrets, or BOM-less
   UTF-16 files.
+- CODEOWNERS, Dependabot configuration, `requirements.txt`, `Makefile`, and
+  `Dockerfile` fall outside the scan's default file-category checks.
 - The gate job installs Notari's dependencies by version range, not by hash,
   while it holds the gate signing key.
 - Test files are not a review surface in the default perimeter, so a weakened
@@ -112,8 +120,10 @@ These were confirmed by an external audit (2026-11-10) and are not fixed:
 
 The package is available on [PyPI](https://pypi.org/project/notari/) through
 Trusted Publishing. GitHub builds publish provenance attestations. The
-[security policy](SECURITY.md) explains how to report a vulnerability privately,
-and the [changelog](CHANGELOG.md) records fixes and limitations.
+[security policy](https://github.com/manumarri-sudo/notari/blob/main/SECURITY.md)
+explains how to report a vulnerability privately,
+and the [changelog](https://github.com/manumarri-sudo/notari/blob/main/CHANGELOG.md) records fixes and limitations.
 
-See [contributing](CONTRIBUTING.md) for development and [testing](docs/TESTING.md)
-for verification. The code is available under the [MIT license](LICENSE).
+See [contributing](https://github.com/manumarri-sudo/notari/blob/main/CONTRIBUTING.md) for development and
+[testing](https://github.com/manumarri-sudo/notari/blob/main/docs/TESTING.md) for verification.
+The code is available under the [MIT license](https://github.com/manumarri-sudo/notari/blob/main/LICENSE).
