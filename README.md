@@ -26,7 +26,7 @@ explain what the scan can miss and what trust the signing environment requires.
 Run `notari init` to generate keys, sign an initial perimeter, and write a
 workflow. Use `notari guard` to set standing boundaries, then use `notari begin`
 to sign a task and its allowed paths. Run `notari verify --strict` to check the
-change against the signed task with a trusted approver key.
+change against the signed task with a trusted approver public key.
 
 Configure a gate signing key to produce a signed Change Passport. To verify the
 passport for a specific pull request, run `notari verify-passport` with the

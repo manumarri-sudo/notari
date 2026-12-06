@@ -7,8 +7,9 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 - Use `notari audit pr-pack` to export one ZIP for a GitHub repository and a UTC
   date range. It contains original verified Change Passports, merge metadata,
   and gaps for merged pull requests without verifiable evidence.
-- Collect the pack on demand or on a schedule with a read-only GitHub Actions
-  workflow. The export verifies existing signatures using gate public keys.
+- Collect the pack on demand or on a schedule with a GitHub Actions workflow
+  that uses read-only repository permissions. The export verifies existing
+  signatures using gate public keys.
 - Use the pack for change investigations or as supporting evidence for SOC 2
   change management alongside the team's other records.
 
