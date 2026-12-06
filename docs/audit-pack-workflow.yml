@@ -29,18 +29,11 @@ jobs:
           python-version: '3.12'
           enable-cache: false
 
-      - name: Install the pinned Notari revision
+      - name: Install the pinned Notari release
         shell: bash
-        env:
-          NOTARI_AUDIT_PACK_REV: ${{ vars.NOTARI_AUDIT_PACK_REV }}
         run: |
-          if [[ ! "$NOTARI_AUDIT_PACK_REV" =~ ^[0-9a-f]{40}$ ]]; then
-            echo '::error::Set NOTARI_AUDIT_PACK_REV to the 40-character commit SHA of the reviewed Notari build.'
-            exit 2
-          fi
           uv venv "$RUNNER_TEMP/notari-audit"
-          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" \
-            "notari @ https://github.com/manumarri-sudo/notari/archive/$NOTARI_AUDIT_PACK_REV.tar.gz"
+          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" 'notari==0.7.0'
 
       - name: Collect signed PR evidence
         shell: bash

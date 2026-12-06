@@ -7,8 +7,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "notari"
-version = "0.6.0"
-description = "GitHub pull request policy gate for AI coding agents, with secret scanning, signed file-scope approvals, and PR audit evidence export."
+version = "0.7.0"
+description = "Keep AI coding agent changes in scope on GitHub pull requests with signed task approvals, change checks, and exportable audit evidence."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -17,14 +17,16 @@ authors = [
 ]
 keywords = [
     "ai-coding-agents",
-    "agent-governance",
+    "change-control",
+    "scope-enforcement",
+    "github-pull-requests",
     "github-actions",
+    "agent-governance",
     "pull-request-review",
     "git-diff",
     "secret-scanning",
     "policy-as-code",
     "signed-approvals",
-    "change-control",
     "change-management",
     "audit-evidence",
     "code-review",

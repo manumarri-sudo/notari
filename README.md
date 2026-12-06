@@ -3,13 +3,15 @@
   <img src="https://raw.githubusercontent.com/manumarri-sudo/notari/main/docs/assets/notari-mark.svg" alt="Notari logo" width="38">
 </picture>
 
-# Notari, a GitHub PR policy gate for AI coding agents
+# Notari keeps AI coding agent changes in scope
 
-Notari helps you review AI-authored pull requests before merge. Scan the Git
-diff for secret patterns and sensitive paths, or set up signed file-scope
-approval so GitHub Actions can block changes outside the paths a human approved
-for the task. With a gate signing key configured, reviewers can download a
-signed Change Passport and verify it against the PR commit.
+Notari checks GitHub pull requests against the file paths a human approved for
+the task. When you require the signed change control workflow, out-of-scope
+edits can block a merge. With a gate signing key configured, reviewers get a
+signed Change Passport they can verify against the exact PR commit.
+
+[Set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+or [try the local scan](https://github.com/manumarri-sudo/notari#try-the-scan) to see which changes Notari flags.
 
 Notari is open-source alpha software for cooperative PR workflows. The
 [known limitations](https://github.com/manumarri-sudo/notari#known-limitations)
@@ -18,6 +20,22 @@ explain what the scan can miss and what trust the signing environment requires.
 [![PyPI](https://img.shields.io/pypi/v/notari.svg)](https://pypi.org/project/notari/)
 [![CI](https://github.com/manumarri-sudo/notari/actions/workflows/ci.yml/badge.svg)](https://github.com/manumarri-sudo/notari/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/manumarri-sudo/notari/blob/main/LICENSE)
+
+## Signed change control
+
+Run `notari init` to generate keys, sign an initial perimeter, and write a
+workflow. Use `notari guard` to set standing boundaries, then use `notari begin`
+to sign a task and its allowed paths. Run `notari verify --strict` to check the
+change against the signed task with a trusted approver key.
+
+Configure a gate signing key to produce a signed Change Passport. To verify the
+passport for a specific pull request, run `notari verify-passport` with the
+trusted gate public key and `--head-sha` set to the expected PR head. Strict
+mode requires the contract to expire within 30 days and, in CI, rejects a
+contract older than the one on the target branch.
+
+The [signed quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+walks through the key setup and how to make the GitHub check required.
 
 ## Try the scan
 
@@ -63,26 +81,15 @@ Follow the [GitHub setup in the quickstart](https://github.com/manumarri-sudo/no
 to verify the status and set it as required. Repositories with GitHub Actions
 event restrictions may need a workflow-specific policy.
 
-## Signed change control
-
-Run `notari init` to generate keys, sign an initial perimeter, and write a
-workflow. Use `notari guard` to set the standing boundaries, `notari begin`
-to sign a task and its allowed paths, and `notari verify --strict` with the
-trusted approver key to check a change. A configured gate signing key signs the
-resulting Change Passport. A reviewer can use `notari verify-passport` with
-the trusted gate public key and `--head-sha` set to the expected PR head to
-verify that evidence. Without `--head-sha`, a valid passport for any commit
-verifies. Strict mode requires the contract to expire within 30 days and, in
-CI, rejects a contract older than the one on the target branch.
-The [signed quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
-walks through this setup.
-
-### Export GitHub pull request audit evidence
+## Export GitHub pull request audit evidence
 
 Use `notari audit pr-pack` to collect signed Change Passports for merged PRs
 from one GitHub repository into one ZIP, with a report showing verified coverage
-and gaps. Teams can use it as part of SOC 2 evidence collection for code
-changes. [Set up the audit pack](https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md)
+and gaps. If a SOC 2 reviewer samples a code change, the pack can show the
+scope Notari checked, the exact commit, and the signed verdict. Pair it with PR
+approvals, CI results, and deployment records when the reviewer asks for them.
+
+[Set up the audit pack](https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md)
 or [use the agent skill](https://github.com/manumarri-sudo/notari/blob/main/skills/notari-pr-audit/SKILL.md).
 
 ## Local hooks and audit

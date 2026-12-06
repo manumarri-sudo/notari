@@ -1,12 +1,7 @@
 name: "Notari Change Control"
 description: >-
-  Policy gate with a signed evidence trail for AI-written pull requests, not a
-  security control against a hostile PR author. Blocks added lines matching 26
-  vendor-format secret patterns and edits to your workflows, action manifests
-  and approver keys, flags CI, lockfile and git config changes for review, and
-  posts the evidence as a commit Status Check. Set mode to "boundary" to verify
-  the diff against a human-signed perimeter and contract and issue a
-  gate-signed Change Passport.
+  Scan GitHub pull requests and check AI agent changes against human-approved
+  task scope in signed boundary mode.
 author: "Manu Marri"
 branding:
   icon: "shield"
@@ -63,7 +58,7 @@ inputs:
       Action release was cut from. The Change Control engine (notari begin/verify)
       requires >=0.3.0; earlier versions do not contain it.
     required: false
-    default: "==0.6.0"
+    default: "==0.7.0"
   install-from-source:
     description: "Install notari from this checked-out repo instead of PyPI (used for dogfooding)."
     required: false

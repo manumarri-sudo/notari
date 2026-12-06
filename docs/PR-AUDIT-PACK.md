@@ -10,12 +10,10 @@ machine-readable manifest. Run it on demand or schedule it in GitHub Actions.
 1. Finish the [signed change-control setup](QUICKSTART.md#8-ask-what-is-still-missing-for-a-real-boundary) and
    confirm that a PR has a signed `notari-change-passport-*` Actions artifact
    and a `notari/change-control` status on its head commit.
-2. Set the Actions variable `NOTARI_AUDIT_PACK_REV` to the full lowercase commit
-   SHA of the reviewed Notari build that provides `notari audit pr-pack`. The
-   workflow uses the existing `NOTARI_GATE_PUBKEYS` variable for trusted gate
-   public keys. Keep prior gate keys there if they are still trusted and you
-   need to verify passports from before a rotation. Separate public PEM blocks
-   with a blank line.
+2. Confirm that the `NOTARI_GATE_PUBKEYS` Actions variable holds the trusted
+   gate public keys. Keep earlier keys there if they are still trusted and
+   you need to verify passports from before a rotation. Separate public PEM
+   blocks with a blank line. The export workflow installs Notari from PyPI.
 3. Copy [the workflow](audit-pack-workflow.yml) to
    `.github/workflows/notari-audit-pack.yml` on the default branch. If the
    signed workflow lives at a path other than
@@ -36,7 +34,7 @@ commit statuses, and needs only the gate public keys to verify the signatures.
 
 ## Export from the CLI
 
-With a Notari build that includes `audit pr-pack`, set `GH_TOKEN` or `GITHUB_TOKEN`
+With Notari 0.7.0 or later, set `GH_TOKEN` or `GITHUB_TOKEN`
 to a credential scoped to the target repository with read access to Actions,
 pull requests and commit statuses. Obtain the trusted gate public keys from the
 repository owner. Repeat `--gate-key` for multiple PEM files.

@@ -7,9 +7,9 @@ description: Export GitHub pull request audit evidence, collect signed Notari Ch
 
 Use this skill on a GitHub.com repository that has enabled signed Notari change
 control. Obtain the repository, inclusive start date, exclusive end date and
-trusted gate public keys from the repo owner. Dates use UTC. Use a Notari build
-that provides `notari audit pr-pack` and a repository-scoped read credential for
-Actions, pull requests and commit statuses.
+trusted gate public keys from the repo owner. Dates use UTC. Install Notari
+0.7.0 or later and use a repository-scoped read credential for Actions, pull
+requests and commit statuses.
 
 ```bash
 notari audit pr-pack --repo owner/repo \
