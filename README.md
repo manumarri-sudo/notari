@@ -5,14 +5,18 @@
 
 # Notari keeps AI coding agent changes in scope
 
-Notari checks GitHub pull requests against the file paths a human approved for
-the task. If you ask an agent to fix a UI bug and it also edits a deployment
-workflow outside the approved scope, a required signed change control check can
-block the merge. With a gate signing key configured, reviewers get a signed
-Change Passport they can verify against the exact PR commit.
+Notari adds agent governance to GitHub pull requests by checking changes against
+the file paths a human approved for the task. If you ask an agent to fix a UI bug
+and it also edits a deployment workflow outside the approved scope, a required
+signed change control check can block the merge. With a gate signing key
+configured, reviewers get a signed Change Passport they can verify against the
+exact PR commit.
 
 [Set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
 or [try the local scan](https://github.com/manumarri-sudo/notari#try-the-scan) to see which changes Notari flags.
+
+Read the guides to [AI coding agent governance on GitHub](https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/)
+and [GitHub change management evidence for SOC 2](https://manumarri-sudo.github.io/notari/soc-2-github-evidence/).
 
 Notari is open-source alpha software for cooperative PR workflows. The
 [known limitations](https://github.com/manumarri-sudo/notari#known-limitations)

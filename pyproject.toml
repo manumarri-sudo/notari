@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "notari"
 version = "0.7.0"
-description = "Catch out-of-scope AI coding agent edits before merge. Check GitHub pull requests against human-approved file scope and export signed audit evidence."
+description = "Keep AI coding agents in scope on GitHub. Agent governance with signed pull request checks and audit evidence for SOC 2 change management."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -22,6 +22,7 @@ keywords = [
     "github-pull-requests",
     "github-actions",
     "agent-governance",
+    "ai-agent-governance",
     "pull-request-review",
     "git-diff",
     "secret-scanning",
@@ -29,6 +30,7 @@ keywords = [
     "signed-approvals",
     "change-management",
     "audit-evidence",
+    "soc2",
     "code-review",
     "ci-cd",
     "claude-code",
@@ -108,6 +110,8 @@ notari = "notari.cli:app"
 [project.urls]
 Homepage = "https://github.com/manumarri-sudo/notari"
 Documentation = "https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md"
+"Agent Governance Guide" = "https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/"
+"SOC 2 Evidence Guide" = "https://manumarri-sudo.github.io/notari/soc-2-github-evidence/"
 "PR Audit Evidence" = "https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md"
 Source = "https://github.com/manumarri-sudo/notari"
 Changelog = "https://github.com/manumarri-sudo/notari/blob/main/CHANGELOG.md"
