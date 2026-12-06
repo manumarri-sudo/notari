@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "notari"
 version = "0.6.0"
-description = "GitHub PR policy gate for AI coding agents, with Git diff secret scanning, signed file-scope approvals, and verifiable Change Passports."
+description = "GitHub pull request policy gate for AI coding agents, with secret scanning, signed file-scope approvals, and PR audit evidence export."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -25,6 +25,8 @@ keywords = [
     "policy-as-code",
     "signed-approvals",
     "change-control",
+    "change-management",
+    "audit-evidence",
     "code-review",
     "ci-cd",
     "claude-code",
@@ -104,6 +106,7 @@ notari = "notari.cli:app"
 [project.urls]
 Homepage = "https://github.com/manumarri-sudo/notari"
 Documentation = "https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md"
+"PR Audit Evidence" = "https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md"
 Source = "https://github.com/manumarri-sudo/notari"
 Changelog = "https://github.com/manumarri-sudo/notari/blob/main/CHANGELOG.md"
 Issues = "https://github.com/manumarri-sudo/notari/issues"

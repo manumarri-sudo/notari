@@ -77,6 +77,14 @@ CI, rejects a contract older than the one on the target branch.
 The [signed quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
 walks through this setup.
 
+### Export GitHub pull request audit evidence
+
+Use `notari audit pr-pack` to collect signed Change Passports for merged PRs
+from one GitHub repository into one ZIP, with a report showing verified coverage
+and gaps. Teams can use it as part of SOC 2 evidence collection for code
+changes. [Set up the audit pack](https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md)
+or [use the agent skill](https://github.com/manumarri-sudo/notari/blob/main/skills/notari-pr-audit/SKILL.md).
+
 ## Local hooks and audit
 
 The optional Claude Code and Cursor hooks inspect supported tool requests

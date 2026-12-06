@@ -22,7 +22,7 @@ import shlex
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -2584,6 +2584,51 @@ def tail(
 # --------------------------------------------------------------------------
 # audit verify / show
 # --------------------------------------------------------------------------
+
+
+@audit_app.command("pr-pack")
+def audit_pr_pack(
+    repo: Annotated[str, typer.Option(help="GitHub repository in owner/name form.")],
+    since: Annotated[str, typer.Option(help="First UTC merge date, inclusive (YYYY-MM-DD).")],
+    until: Annotated[str, typer.Option(help="End UTC merge date, exclusive (YYYY-MM-DD).")],
+    output: Annotated[Path, typer.Option(help="Destination ZIP.")] = Path(
+        "notari-pr-audit-pack.zip"
+    ),
+    gate_key: Annotated[
+        list[Path] | None,
+        typer.Option("--gate-key", help="Trusted gate public key in PEM format. Repeatable."),
+    ] = None,
+    workflow: Annotated[
+        str, typer.Option(help="Trusted signed workflow path on GitHub.")
+    ] = ".github/workflows/notari-change-control.yml",
+) -> None:
+    """Export one GitHub audit pack with verified merged-PR passports and gaps."""
+    from notari.github_evidence import GitHubEvidence
+    from notari.pr_evidence import export_pack, load_gate_keys
+
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        typer.echo("Set GH_TOKEN or GITHUB_TOKEN with read access to the repository.", err=True)
+        raise typer.Exit(2)
+    try:
+        start, end = date.fromisoformat(since), date.fromisoformat(until)
+        if (since, until) != (start.isoformat(), end.isoformat()):
+            raise ValueError
+    except ValueError:
+        typer.echo("Use YYYY-MM-DD for --since and --until.", err=True)
+        raise typer.Exit(2) from None
+    try:
+        keys = load_gate_keys(
+            [path.read_text(encoding="utf-8") for path in gate_key or []],
+            os.environ.get("NOTARI_GATE_PUBKEYS", ""),
+        )
+        pack = export_pack(GitHubEvidence(repo, token), keys, start, end, output, workflow)
+    except (NotariError, OSError, UnicodeError) as exc:
+        typer.echo(f"Could not export GitHub PR evidence. {exc}", err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(
+        f"{output} | {pack['verified']}/{pack['merged']} merged PRs verified, {pack['gaps']} gaps"
+    )
 
 
 @audit_app.command("verify")
