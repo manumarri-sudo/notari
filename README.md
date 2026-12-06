@@ -6,9 +6,10 @@
 # Notari keeps AI coding agent changes in scope
 
 Notari checks GitHub pull requests against the file paths a human approved for
-the task. When you require the signed change control workflow, out-of-scope
-edits can block a merge. With a gate signing key configured, reviewers get a
-signed Change Passport they can verify against the exact PR commit.
+the task. If you ask an agent to fix a UI bug and it also edits a deployment
+workflow outside the approved scope, a required signed change control check can
+block the merge. With a gate signing key configured, reviewers get a signed
+Change Passport they can verify against the exact PR commit.
 
 [Set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
 or [try the local scan](https://github.com/manumarri-sudo/notari#try-the-scan) to see which changes Notari flags.
@@ -36,6 +37,9 @@ contract older than the one on the target branch.
 
 The [signed quickstart](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
 walks through the key setup and how to make the GitHub check required.
+Before an agent edits, give it the task and allowed paths with `notari agent-brief`.
+The [Notari change control skill](https://github.com/manumarri-sudo/notari/blob/main/skills/notari-change-control/SKILL.md)
+shows an agent how to read the scope, check its changes, and handle a finding.
 
 ## Try the scan
 

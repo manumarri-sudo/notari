@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "notari"
 version = "0.7.0"
-description = "Keep AI coding agent changes in scope on GitHub pull requests with signed task approvals, change checks, and exportable audit evidence."
+description = "Catch out-of-scope AI coding agent edits before merge. Check GitHub pull requests against human-approved file scope and export signed audit evidence."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
