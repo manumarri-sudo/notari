@@ -39,7 +39,7 @@ jobs:
           allow-unsafe-pr-checkout: true
 
       - name: Notari Change Control
-        uses: manumarri-sudo/notari@01c0774db86518274a37646d5a0471f228607063  # 0.5.5 release action, SHA-pinned; bump on release
+        uses: manumarri-sudo/notari@723c3d8f1fdb6648fd8dc346ba63b13873ac6656  # 0.6.0 release action, SHA-pinned; bump on release
         with:
           head: ${{ github.event.pull_request.head.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
