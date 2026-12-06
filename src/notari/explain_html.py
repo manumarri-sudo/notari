@@ -72,6 +72,9 @@ def render_html(passport: dict[str, Any]) -> str:
     verdict = passport.get("verdict", "BLOCK")
     color, bg, banner = _VERDICT_STYLE.get(verdict, _VERDICT_STYLE["BLOCK"])
     d = explain_dict(passport)
+    scan_pass = verdict == "PASS" and passport.get("mode") == "scan"
+    if scan_pass:
+        banner = "✅ PASS"
 
     parts = [
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>",
@@ -93,7 +96,9 @@ def render_html(passport: dict[str, Any]) -> str:
         parts.append(f'<p class="task">{"<br>".join(task_bits)}</p>')
 
     if verdict == "PASS":
-        parts.append(f'<p class="closer">{html.escape(PASS_LINE)}</p>')
+        parts.append(
+            f'<p class="closer">{html.escape(d["closer"] if scan_pass else PASS_LINE)}</p>'
+        )
     else:
         for n, r in enumerate(d["remediations"], start=1):
             parts.append('<div class="card">')

@@ -147,6 +147,24 @@ def render_markdown(
         lines.append(f"- {_md_text(r)}")
     lines.append("")
 
+    # Escape commit fields before rendering them, including unvalidated input.
+    commit_range = [
+        f"- **Base commit:** `{_md_code(_short(result.base_commit))}`",
+        f"- **Head commit:** `{_md_code(_short(result.head_commit))}`",
+    ]
+    if c.task_source == "scan":
+        lines.extend(
+            [
+                "## Scan scope",
+                "",
+                "Checks run against committed changes without a task contract. "
+                "The base commit is the merge base with the target ref.",
+                "",
+                *commit_range,
+                "",
+            ]
+        )
+
     # Action block, only when there's something to act on (BLOCK / NEEDS_REVIEW).
     if d["remediations"]:
         lines.append("## What to do next")
@@ -177,15 +195,13 @@ def render_markdown(
         lines.append("")
         lines.append("## Evidence trust")
         lines.append("")
-        lines.append(
-            "This markdown is for humans. For tamper detection, verify "
-            "`passport.json` with `notari verify-passport`."
-        )
-        if signed:
+        if c.task_source == "scan":
+            lines.append("This unsigned scan passport records the findings for review.")
+        elif signed:
             lines.append(
                 "The JSON passport is gate-signed and can be verified with "
-                "`notari verify-passport`, a reviewer can confirm this verdict "
-                "without trusting the repo it came from."
+                "`notari verify-passport`. Supply the trusted gate public key "
+                "and the expected commit to verify the evidence."
             )
         else:
             lines.append(
@@ -195,38 +211,21 @@ def render_markdown(
             )
         lines.append("")
 
-    lines.append("## Contract")
-    lines.append("")
-    lines.append(f"- **Task:** {_md_text(c.task)}")
-    lines.append(f"- **Contract id:** `{_md_code(c.contract_id)}`")
-    if c.approved_by:
-        lines.append(f"- **Approved by:** {_md_text(c.approved_by)}")
     from notari.policy import scope_is_unrestricted
 
-    if c.task_source == "scan":
-        # A scan has no boundary by design; say so instead of warning about an
-        # unrestricted scope a reviewer never chose.
-        scope = "none (scan mode): secrets, gate tamper and sensitive surfaces only"
-    elif scope_is_unrestricted(c.allowed_paths):
-        # Never let an unrestricted contract read like a scoped one: a reviewer
-        # must see that the per-task boundary here is the perimeter only, so a
-        # PASS means "nothing forbidden", not "only the approved paths".
-        shown = (
-            ", ".join(f"`{_md_code(p)}`" for p in c.allowed_paths)
-            if c.allowed_paths
-            else "none declared"
-        )
-        scope = f"⚠️ **unrestricted** ({shown}), perimeter is the only boundary"
-    else:
-        scope = ", ".join(f"`{_md_code(p)}`" for p in c.allowed_paths)
-    lines.append(f"- **Approved scope:** {scope}")
-    # base/head commit come from the contract / repo and are normally validated
-    # hex SHAs, but a crafted contract can carry arbitrary text there before
-    # validation, so neutralize before it lands in a code span (re-review defect
-    # 6): a bare backtick would otherwise close the span and inject markdown.
-    lines.append(f"- **Base commit:** `{_md_code(_short(result.base_commit))}`")
-    lines.append(f"- **Head commit:** `{_md_code(_short(result.head_commit))}`")
-    lines.append("")
+    if c.task_source != "scan":
+        lines.extend(["## Contract", "", f"- **Task:** {_md_text(c.task)}"])
+        lines.append(f"- **Contract id:** `{_md_code(c.contract_id)}`")
+        if c.approved_by:
+            lines.append(f"- **Approved by:** {_md_text(c.approved_by)}")
+        if scope_is_unrestricted(c.allowed_paths):
+            # An unrestricted task relies on the standing perimeter alone.
+            shown = ", ".join(f"`{_md_code(p)}`" for p in c.allowed_paths) or "none declared"
+            scope = f"⚠️ **unrestricted** ({shown}), perimeter is the only boundary"
+        else:
+            scope = ", ".join(f"`{_md_code(p)}`" for p in c.allowed_paths)
+        lines.append(f"- **Approved scope:** {scope}")
+        lines.extend([*commit_range, ""])
 
     # Collapse the raw evidence/trust detail so the PR summary stays scannable:
     # the verdict + action block are what a reader needs first; the full
@@ -246,14 +245,15 @@ def render_markdown(
         lines.append("_No changes between base and head._")
     lines.append("")
 
-    lines.append(f"### Out-of-scope paths ({len(result.out_of_scope)})")
-    lines.append("")
-    if result.out_of_scope:
-        for p in result.out_of_scope:
-            lines.append(f"- ⛔ `{_md_code(p)}`, outside approved scope")
-    else:
-        lines.append("_None, every change is within the approved scope._")
-    lines.append("")
+    if c.task_source != "scan":
+        lines.append(f"### Out-of-scope paths ({len(result.out_of_scope)})")
+        lines.append("")
+        if result.out_of_scope:
+            for p in result.out_of_scope:
+                lines.append(f"- ⛔ `{_md_code(p)}`, outside approved scope")
+        else:
+            lines.append("_None, every change is within the approved scope._")
+        lines.append("")
 
     if result.forbidden_hits:
         lines.append(f"### Forbidden perimeter surfaces ({len(result.forbidden_hits)})")

@@ -2,6 +2,20 @@
 
 All notable changes to `notari` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - signed Git change control
+
+- Document the full first-run scan and GitHub setup. Unsigned scan output reports
+  scan findings without implying human approval.
+- Infer the repository's default branch when a feature branch tracks its own
+  pushed copy, and show the commits scanned at the top of the report.
+- Link each Notari GitHub commit status to the Actions run with its findings.
+- Upload the verified, signed Change Passport as a GitHub Actions artifact and
+  fail the default scan workflow when the result needs review.
+- Narrow the signed policy boundary, require a current bounded contract, and
+  scan intermediate commits as well as the final change for credentials.
+- Remove experimental MCP tool pinning, `scan-prompts`, `roster`, `integrate`,
+  and the unused `keyring` and `postgres` install extras.
+
 ## [0.5.5] - gate state write detection
 
 Three Codex reviews (2026-11-08) activated a pause against the released gate

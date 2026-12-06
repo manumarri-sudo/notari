@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from notari.explain import build_remediations
+from notari.explain import SCAN_PASS_LINE, build_remediations
 
 # --- compact agent-facing renderings ---------------------------------------
 
@@ -21,10 +21,11 @@ def fix_prompt(passport: dict[str, Any], *, max_findings: int = 5) -> str:
     """A compact, paste-ready prompt for the coding agent. Never the full
     passport, never a secret value, never trust internals."""
     verdict = passport.get("verdict", "")
+    scan_mode = passport.get("mode") == "scan"
     task = passport.get("contract", {}).get("task", "")
     scope = passport.get("contract", {}).get("allowed_paths", [])
     if verdict == "PASS":
-        return "Notari passed this change; nothing to fix."
+        return SCAN_PASS_LINE if scan_mode else "Notari passed this change; nothing to fix."
 
     recs = build_remediations(passport)
     lines = [
@@ -33,7 +34,7 @@ def fix_prompt(passport: dict[str, Any], *, max_findings: int = 5) -> str:
         f"configuration, keys, or workflows to get past the gate.",
         "",
     ]
-    if passport.get("mode") == "scan":
+    if scan_mode:
         lines.append(
             "Mode: scan (no contract, no boundary; secrets, gate tamper, sensitive surfaces)"
         )
@@ -49,12 +50,15 @@ def fix_prompt(passport: dict[str, Any], *, max_findings: int = 5) -> str:
         lines.append(
             f"- …and {len(recs) - max_findings} more (run `notari explain` for the full list)."
         )
-    lines += [
-        "",
-        "When done: run `git diff --name-only` and confirm every remaining "
-        "changed file belongs to the approved task; anything else gets "
-        "reverted or split into a separately approved PR.",
-    ]
+    lines.append("")
+    if scan_mode:
+        lines.append("Commit the fixes and rerun the scan against the same base.")
+    else:
+        lines.append(
+            "When done: run `git diff --name-only` and confirm every remaining "
+            "changed file belongs to the approved task; anything else gets "
+            "reverted or split into a separately approved PR."
+        )
     return "\n".join(lines)
 
 

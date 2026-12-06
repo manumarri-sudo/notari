@@ -118,6 +118,7 @@ def _rollup(remediations: list[dict[str, str]]) -> str:
 
 
 PASS_LINE = "✅ You're good, this change is inside what was approved. Nothing to do."
+SCAN_PASS_LINE = "✅ PASS. The scan found no issues under its configured checks."
 
 _REVIEW_INTRO = (
     "⚠️  This change needs a human to look at it before it merges, that's a "
@@ -133,6 +134,10 @@ DOES_NOT_PROVE = (
     "correct, secure, complete, well-tested, or free of a backdoor. It only "
     "checks whether the change stayed inside the human-approved boundary and "
     "the evidence rules (scope, forbidden paths, secrets, opaque changes)."
+)
+SCAN_DOES_NOT_PROVE = (
+    "What Notari does not prove: A scan checks committed changes for findings. "
+    "Human approval and code correctness still need review."
 )
 
 
@@ -364,18 +369,30 @@ def explain_dict(passport: dict[str, Any]) -> dict[str, Any]:
     """The machine-readable form of `notari explain` (and of the passport block)."""
     remediations = build_remediations(passport)
     verdict = passport.get("verdict", "")
+    scan_mode = passport.get("mode") == "scan"
+    contract = {} if scan_mode else passport.get("contract", {})
+    closer = (REVIEW_CLOSER if verdict == "NEEDS_REVIEW" else CLOSER).format(n=len(remediations))
+    if scan_mode:
+        if verdict == "PASS":
+            closer = SCAN_PASS_LINE
+        elif verdict == "NEEDS_REVIEW":
+            closer = (
+                "Ask a reviewer to look at the findings, then rerun the scan against the same base."
+            )
+        else:
+            closer = (
+                "Fix the findings, commit the changes, then rerun the scan against the same base."
+            )
     return {
         "verdict": verdict,
         "can_merge": verdict == "PASS",
-        "task": passport.get("contract", {}).get("task", ""),
-        "allowed_paths": list(passport.get("contract", {}).get("allowed_paths", [])),
+        "task": contract.get("task", ""),
+        "allowed_paths": list(contract.get("allowed_paths", [])),
         "remediations": remediations,
         "rollup": _rollup(remediations) if remediations else "",
         "inspect_first": [r["where"] for r in remediations if r["where"]],
-        "closer": (REVIEW_CLOSER if verdict == "NEEDS_REVIEW" else CLOSER).format(
-            n=len(remediations)
-        ),
-        "does_not_prove": DOES_NOT_PROVE,
+        "closer": closer,
+        "does_not_prove": SCAN_DOES_NOT_PROVE if scan_mode else DOES_NOT_PROVE,
     }
 
 
@@ -438,7 +455,7 @@ def render_text(passport: dict[str, Any]) -> str:
     """Human terminal rendering: numbered issues, friendly closer."""
     verdict = passport.get("verdict", "")
     if verdict == "PASS":
-        return PASS_LINE + "\n"
+        return (SCAN_PASS_LINE if passport.get("mode") == "scan" else PASS_LINE) + "\n"
 
     d = explain_dict(passport)
     lines = [_BLOCK_INTRO if verdict == "BLOCK" else _REVIEW_INTRO]
@@ -467,5 +484,5 @@ def render_text(passport: dict[str, Any]) -> str:
         lines.append("")
     lines.append(d["closer"])
     lines.append("")
-    lines.append(DOES_NOT_PROVE)
+    lines.append(d["does_not_prove"])
     return "\n".join(lines) + "\n"

@@ -291,8 +291,8 @@ echo "Notari verdict: $VERDICT ($SAFE_REASONS)"
 #    This is a copy of the artifact we already trusted, not the source of truth.
 #
 #    SECURITY (red-team 2026-07-22, finding 1): PUBLISH_DIR is inside the
-#    candidate checkout (_pr_checkout/.notari), and .notari is excluded from
-#    scope and symlink scanning, so a PR can commit a symlink here that a naive
+#    candidate checkout (_pr_checkout/.notari), and a PR can commit a symlink
+#    at an evidence path such as passport.json here that a naive
 #    `cp` / `>` would FOLLOW to overwrite a runner file OUTSIDE the checkout. We
 #    refuse a symlinked publish dir, and replace any symlink AT each target with
 #    a real file before writing, so the write lands in the intended directory
@@ -416,6 +416,13 @@ fi
 #    are runner-owned append files outside the checkout, so a later abort cannot
 #    unwrite what was already appended.
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  # Archive the signature-checked JSON from the private working directory.
+  # The checkout copy is for local inspection and is never an upload source.
+  if [[ "$MODE" == "boundary" && -n "${NOTARI_GATE_PUBKEYS:-}" && -n "${RUNNER_TEMP:-}" ]]; then
+    archive_dir=$(mktemp -d "$RUNNER_TEMP/notari-passport.XXXXXXXX")
+    cp -- "$PASSPORT_JSON" "$archive_dir/passport.json"
+    printf 'passport_path=%s\n' "$archive_dir/passport.json" >>"$GITHUB_OUTPUT"
+  fi
   {
     echo "verdict=$VERDICT"
     echo "exit_code=$EXIT_CODE"
@@ -466,14 +473,18 @@ import json, os, sys, urllib.request
 state, desc, sha, context = sys.argv[1:]
 repo = os.environ["GITHUB_REPOSITORY"]
 token = os.environ["GITHUB_TOKEN"]
-body = json.dumps({
+payload = {
     "state": state,
     "description": desc,
     "context": context,
-}).encode()
+}
+server = os.environ.get("GITHUB_SERVER_URL", "").rstrip("/")
+run_id = os.environ.get("GITHUB_RUN_ID", "")
+if server.startswith("https://") and run_id.isascii() and run_id.isdecimal():
+    payload["target_url"] = f"{server}/{repo}/actions/runs/{run_id}"
 req = urllib.request.Request(
     f"https://api.github.com/repos/{repo}/statuses/{sha}",
-    data=body,
+    data=json.dumps(payload).encode(),
     method="POST",
     headers={
         "Authorization": f"Bearer {token}",

@@ -142,7 +142,34 @@ class TestNoContractNoKeys:
         assert passport["mode"] == "scan"
         md = passport_mod.render_markdown(result)
         assert "scan mode" in md
+        assert "## Scan scope" in md
+        assert "approved scope" not in md.lower()
         assert "unrestricted" not in md
+
+    def test_explain_pass_describes_scan_findings(self, pr: Path) -> None:
+        from notari.explain import explain_dict, render_text
+        from notari.explain_html import render_html
+        from notari.teach import fix_prompt
+
+        result = scan_mod.scan(root=pr, base="main", env={})
+        passport = passport_mod.build_passport(result)
+        explanation = explain_dict(passport)
+        assert explanation["task"] == "" and explanation["allowed_paths"] == []
+        assert "Human approval" in explanation["does_not_prove"]
+        for rendered in (render_text(passport), render_html(passport), fix_prompt(passport)):
+            assert "The scan found no issues under its configured checks." in rendered
+            assert "approved" not in rendered
+
+    def test_explain_review_sends_reader_back_to_scan(self, pr: Path) -> None:
+        from notari.explain import explain_dict, render_text
+        from notari.explain_html import render_html
+
+        _commit(pr, "package-lock.json", '{"a": 1}\n', append=False)
+        passport = passport_mod.build_passport(scan_mod.scan(root=pr, base="main", env={}))
+        for rendered in (render_text(passport), render_html(passport)):
+            assert "Approved area" not in rendered
+            assert "rerun the scan against the same base" in rendered
+        assert explain_dict(passport)["verdict"] == "NEEDS_REVIEW"
 
     def test_fix_prompt_speaks_scan_not_contract(self, pr: Path) -> None:
         from notari.teach import fix_prompt
@@ -151,7 +178,8 @@ class TestNoContractNoKeys:
         result = scan_mod.scan(root=pr, base="main", env={})
         prompt = fix_prompt(passport_mod.build_passport(result))
         assert "Mode: scan" in prompt
-        assert "Approved task" not in prompt and "Approved scope" not in prompt
+        assert "Approved scope" not in prompt and "approved task" not in prompt.lower()
+        assert "rerun the scan against the same base" in prompt
         assert "do not weaken, bypass, or edit" in prompt
         assert ".github/workflows/ci.yml" in prompt
 
