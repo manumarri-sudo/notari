@@ -17,7 +17,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from notari import attest, passport
 from notari.errors import NotariError
-from notari.github_evidence import GitHubEvidence, GitHubEvidenceError
+from notari.github_evidence import GitHubEvidence, GitHubEvidenceError, workflow_pr_linkage
 
 DEFAULT_WORKFLOW = ".github/workflows/notari-change-control.yml"
 MAX_PASSPORT_BYTES = 2 * 1024 * 1024
@@ -150,22 +150,18 @@ def _collect_pull(
             raise GitHubEvidenceError("GitHub returned an invalid change-control status") from exc
         if posted > merged:
             continue
-        if not link or not mac:
+        if posted < created or not link or not mac:
             break
         run_id, fingerprint = int(link[1]), mac[1]
         run = github.run(run_id)
         if run is None:
             gap = "run_unavailable"
             break
-        refs = run.get("pull_requests")
-        if not isinstance(refs, list) or any(not isinstance(ref, dict) for ref in refs):
-            raise GitHubEvidenceError("GitHub returned invalid workflow PR associations")
-        if (
-            run.get("path") != workflow
-            or run.get("event") != "pull_request_target"
-            or not any(ref.get("number") == number for ref in refs)
-        ):
-            gap = "run_not_matched"
+        gap = "run_not_matched"
+        if run.get("path") != workflow or run.get("event") != "pull_request_target":
+            break
+        linkage = workflow_pr_linkage(run, pull)
+        if not linkage:
             break
 
         gap = "artifact_unavailable"
@@ -205,6 +201,7 @@ def _collect_pull(
                 **row,
                 **record,
                 "coverage": "verified",
+                "linkage": linkage,
                 "passport": path,
                 "workflow_run": f"{repo_url}/actions/runs/{run_id}",
             }
@@ -224,7 +221,8 @@ def _summary(manifest: dict[str, Any]) -> str:
         "",
         "The ZIP and manifest are unsigned snapshots. Each signature covers its original "
         "passport, including the repository, checked commit and Notari verdict. PR numbers "
-        "and merge times come from GitHub. "
+        "and merge times come from GitHub. A commit match means GitHub did not "
+        "list the PR on that run. "
         "A Notari verdict describes the signed task boundary check. GitHub review decisions "
         "and approvals are outside this export.",
         "",
@@ -237,6 +235,8 @@ def _summary(manifest: dict[str, Any]) -> str:
     for row in manifest["pull_requests"]:
         if row["coverage"] == "verified":
             result = f"[{row['verdict']}]({row['passport']}) ([run]({row['workflow_run']}))"
+            if row["linkage"] == "head_commit":
+                result += " (commit match)"
         else:
             result = ". ".join(GAP_DESCRIPTIONS[reason] for reason in row["gaps"])
         lines.append(f"| [#{row['number']}]({row['url']}) | {result} |")

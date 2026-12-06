@@ -44,6 +44,9 @@ class FixtureGitHub(GitHubEvidence):
             "path": DEFAULT_WORKFLOW,
             "status": "completed",
             "pull_requests": [{"number": 1}],
+            "head_sha": HEAD,
+            "head_branch": "topic",
+            "head_repository": {"id": 42},
         }
         self.expired = False
         self.digest = None
@@ -61,7 +64,7 @@ class FixtureGitHub(GitHubEvidence):
                 "created_at": "2026-11-04T10:00:00Z",
                 "merged_at": "2026-11-05T10:00:00Z",
                 "merge_commit_sha": MERGE,
-                "head": {"sha": HEAD},
+                "head": {"sha": HEAD, "ref": "topic", "repo": {"id": 42}},
             }
         ]
 
@@ -111,6 +114,7 @@ def test_pack_keeps_original_signed_bytes_and_records_every_merged_pr(tmp_path, 
     first, second = result["pull_requests"]
     assert first["head_sha"] == HEAD
     assert first["merge_commit_sha"] == MERGE
+    assert first["linkage"] == "github_pr"
     assert first["workflow_run"].endswith("/100")
     assert second["gaps"] == ["run_not_matched"]
     with zipfile.ZipFile(output) as pack:
@@ -121,6 +125,33 @@ def test_pack_keeps_original_signed_bytes_and_records_every_merged_pr(tmp_path, 
         assert raw == github.raw
         assert sha256(raw).hexdigest() == first["sha256"]
         assert verify_passport(json.loads(raw), keys) == first["gate_key_id"]
+
+
+@pytest.mark.parametrize(
+    "run_fields,verified",
+    [
+        ({}, True),
+        ({"head_sha": MERGE}, False),
+        ({"head_branch": "other"}, False),
+        ({"head_repository": {"id": 43}}, False),
+        ({"head_repository": None}, False),
+        ({"pull_requests": [{"number": 2}]}, False),
+    ],
+)
+def test_merged_pr_linkage_when_github_drops_run_association(
+    tmp_path, github_data, run_fields, verified
+):
+    github, _, public = github_data
+    github.source.update({"pull_requests": [], **run_fields})
+    output = tmp_path / "pack.zip"
+    result = export_pack(github, load_gate_keys([], public), SINCE, UNTIL, output)
+    row = result["pull_requests"][0]
+    if verified:
+        assert row["linkage"] == "head_commit"
+        with zipfile.ZipFile(output) as pack:
+            assert b"(commit match)" in pack.read("README.md")
+    else:
+        assert row["gaps"] == ["run_not_matched"]
 
 
 @pytest.mark.parametrize(

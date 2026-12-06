@@ -217,6 +217,34 @@ class GitHubEvidence:
             raise GitHubEvidenceError(f"GitHub request failed for {label}") from None
 
 
+def workflow_pr_linkage(run: dict[str, Any], pull: dict[str, Any]) -> str | None:
+    """Match the GitHub PR association, or the source commit if GitHub drops it."""
+    refs = run.get("pull_requests")
+    if not isinstance(refs, list) or any(not isinstance(ref, dict) for ref in refs):
+        raise GitHubEvidenceError("GitHub returned invalid workflow PR associations")
+    if refs:
+        return "github_pr" if any(ref.get("number") == pull["number"] for ref in refs) else None
+
+    # GitHub can clear pull_requests when the source branch is deleted at merge.
+    head = pull["head"]
+    branch = head.get("ref")
+    source_repo, run_repo = head.get("repo"), run.get("head_repository")
+    if not isinstance(source_repo, dict) or not isinstance(run_repo, dict):
+        return None
+    repo_id = source_repo.get("id")
+    if (
+        type(repo_id) is int
+        and repo_id > 0
+        and repo_id == run_repo.get("id")
+        and isinstance(branch, str)
+        and branch
+        and branch == run.get("head_branch")
+        and head["sha"] == run.get("head_sha")
+    ):
+        return "head_commit"
+    return None
+
+
 def _positive_id(value: int) -> int:
     if type(value) is not int or value < 1:
         raise GitHubEvidenceError("expected a positive numeric GitHub ID")

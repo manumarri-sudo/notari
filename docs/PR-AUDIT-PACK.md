@@ -54,9 +54,12 @@ notari audit pr-pack --repo owner/repo \
   and explains coverage gaps.
 - `manifest.json` records the repository, date range and each PR's merge time
   and final head commit, along with the merge commit when GitHub provides it.
-  A verified entry also includes the signing key ID and a SHA-256 digest of
-  the passport file. The manifest and ZIP are unsigned snapshots. Each included
-  passport carries its own signature.
+  A verified entry also includes the signing key ID, a SHA-256 digest of the
+  passport and the link to its workflow run. `github_pr` records a GitHub
+  association with the PR. `head_commit` records a match on the exact head,
+  source branch and source repository when GitHub omits the PR association.
+  The manifest and ZIP are unsigned snapshots. Each included passport carries
+  its own signature.
 - `passports/<PR number>/passport.json` holds the original signed document. The
   signature covers the repository, checked commit and Notari's task-boundary
   verdict. The PR number, merge time and workflow links in the pack come from
@@ -68,8 +71,8 @@ The exporter looks up the last `notari/change-control` status GitHub posted on
 the final PR head by merge time, then checks the linked run, passport signature
 and fingerprint. A record that cannot be verified appears as an evidence gap,
 even when an older passport is available. A missing or expired artifact, a
-missing association between the run and PR, or a signature mismatch can all
-leave gaps.
+source identity that cannot be matched, or a signature mismatch can all leave
+gaps.
 
 The exporter checks historical signatures for passports generated during the
 PR's lifetime to GitHub's second-level timestamp precision. The standalone
