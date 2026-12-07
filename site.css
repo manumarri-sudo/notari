@@ -21,7 +21,7 @@ body {
 
 a { color: var(--accent); text-underline-offset: 0.19em; }
 a:hover { color: var(--accent-dark); }
-a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+a:focus-visible, pre:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 h1, h2, h3 { color: var(--ink); line-height: 1.2; text-wrap: balance; }
 h1 { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.9rem); letter-spacing: -0.045em; }
 h2 { margin: 2.4rem 0 0.7rem; font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
@@ -43,7 +43,7 @@ li + li { margin-top: 0.35rem; }
 .skip { position: absolute; inset: 0.75rem auto auto 0.75rem; padding: 0.5rem 1rem; background: var(--paper); transform: translateY(-200%); }
 .skip:focus { transform: none; z-index: 2; }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); align-items: center; gap: 2rem; padding-block: clamp(2.2rem, 7vw, 5.5rem) 2.4rem; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(24rem, 1fr); align-items: center; gap: 2rem; padding-block: clamp(2.2rem, 7vw, 5.5rem) 2.4rem; }
 .lead { font-size: clamp(1.15rem, 2.3vw, 1.34rem); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem 1.15rem; margin-top: 1.5rem; }
 .button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.6rem 1rem; border-radius: 0.35rem; background: var(--accent); color: #fff; text-decoration: none; font-weight: 650; }
@@ -51,6 +51,8 @@ li + li { margin-top: 0.35rem; }
 .scope { background: var(--tint); border: 1px solid var(--line); border-radius: 0.75rem; padding: 1.4rem; }
 .scope h2, .paths h2 { margin-top: 0; }
 .scope p:last-child, .paths p:last-child { margin-bottom: 0; }
+.quick-start pre { padding: 0.75rem; background: var(--paper); }
+.quick-start pre code { font-size: 0.82rem; }
 .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .paths article { padding: 1.2rem; border-top: 2px solid var(--accent); background: #fff; }
 .guide { max-width: 48rem; padding-block: clamp(2rem, 5vw, 4.5rem) 0.75rem; }
@@ -58,9 +60,19 @@ li + li { margin-top: 0.35rem; }
 .guide table { width: 100%; border-collapse: collapse; margin-block: 1rem; font-size: 0.95rem; }
 .guide th, .guide td { padding: 0.65rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .guide th { color: var(--ink); background: var(--tint); }
+.demo-media { margin: 1.5rem 0; }
+.demo-media video { display: block; width: 100%; background: var(--ink); border: 1px solid var(--line); border-radius: 0.5rem; }
+.demo-media figcaption { margin-top: 0.6rem; font-size: 0.95rem; }
+.evidence-counts { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+.evidence-counts dt { color: var(--ink); font-weight: 650; }
+.evidence-counts dd { margin-left: 0; }
 .footer { display: flex; flex-wrap: wrap; gap: 0.4rem 1.35rem; margin-top: 2.5rem; padding-block: 1.2rem 1.8rem; border-top: 1px solid var(--line); font-size: 0.92rem; }
 
+@media (max-width: 52rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+}
+
 @media (max-width: 44rem) {
-  .hero, .paths { grid-template-columns: 1fr; }
-  .hero { gap: 1.4rem; }
+  .paths { grid-template-columns: minmax(0, 1fr); }
+  .quick-start { padding-inline: 1rem; }
 }

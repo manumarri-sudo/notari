@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.560
+Notari reported BLOCK for the extra edit to notes/demo.txt.
+
+00:00:05.560 --> 00:00:10.960
+The same PR passed after the edit was removed. Notari signed the result.
+
+00:00:10.960 --> 00:00:16.560
+The audit export verified 1 of 1 merged PRs with 0 evidence gaps.

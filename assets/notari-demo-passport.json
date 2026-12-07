@@ -1,0 +1,58 @@
+{
+  "schema": "notari.change-passport/v1.1",
+  "mode": "boundary",
+  "generated_at": "2026-12-07T23:10:56.267725+00:00",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "contract": {
+    "id": "c207ec9ad913",
+    "task": "Improve the welcome banner text",
+    "task_source": "text",
+    "allowed_paths": [
+      "src/ui/**"
+    ],
+    "approved_by": null,
+    "created_at": "2026-12-07T23:04:46.717516+00:00",
+    "expires_at": "2026-12-14T23:04:46.717881+00:00",
+    "repo": "manumarri-sudo/notari-signed-pr-demo"
+  },
+  "base_commit": "71928fb9a398b5d3057d14d60435139b8b924ae0",
+  "head_commit": "5d880f128cfa44b52cf971a7316e617920e7f474",
+  "reasons": [
+    "diff is within the approved boundary: in scope, no secrets, nothing forbidden",
+    "signed by trusted approver c3bc51279a1f6afa"
+  ],
+  "evidence": {
+    "changed_files": [
+      ".notari/contract.json",
+      ".notari/contract.sig",
+      "src/ui/banner.txt"
+    ],
+    "out_of_scope": [],
+    "forbidden_hits": [],
+    "gate_tamper_hits": [],
+    "secret_findings": [],
+    "sensitive_surfaces": {},
+    "submodule_changes": [],
+    "symlink_changes": [],
+    "scan_dispositions": [],
+    "exceptions_applied": []
+  },
+  "trust": {
+    "perimeter_id": "ad79b7ff339a",
+    "strict": true,
+    "provenance": "signed-trusted",
+    "provenance_key_id": "c3bc51279a1f6afa",
+    "contract_provenance": "signed-trusted",
+    "contract_signer_key_id": "c3bc51279a1f6afa"
+  },
+  "audit": {
+    "verification_run_mac": "a373738d085699f38cbd21331212d78b57cfe20c7ef6475ccab4ecc1e65b6b76"
+  },
+  "remediation": [],
+  "signature": {
+    "alg": "ed25519",
+    "key_id": "eff249c0636636f3",
+    "signature": "s1C/jF2sy4tN9NxVwx7HrYvQpa3thzmj5C22pztQHWoJRI4vZXa7SFSGdJkJhljRX57Eo/XY86ftu3UPLuOgCA=="
+  }
+}

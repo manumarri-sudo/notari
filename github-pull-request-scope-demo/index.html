@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Pull Request Scope Check Demo | Notari</title>
+  <meta name="description" content="Follow a GitHub pull request through a signed Notari scope check. Compare the blocked and passing commits, verify a signed Change Passport, and download an example SOC 2 audit pack.">
+  <link rel="canonical" href="https://manumarri-sudo.github.io/notari/github-pull-request-scope-demo/">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": "Notari signed GitHub pull request scope check demo",
+      "description": "Watch one GitHub pull request receive signed BLOCK and PASS verdicts on two commits, then see the Notari audit export for the merged change.",
+      "thumbnailUrl": "https://manumarri-sudo.github.io/notari/assets/notari-demo-poster.jpg",
+      "uploadDate": "2026-12-07T23:14:48+00:00",
+      "duration": "PT17S",
+      "contentUrl": "https://manumarri-sudo.github.io/notari/assets/notari-demo.mp4"
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/">Agent governance</a><a href="../soc-2-github-evidence/">SOC 2 evidence</a><a href="../github-pull-request-scope-demo/" aria-current="page">Demo</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
+  <main id="main" class="shell guide">
+    <h1>GitHub pull request scope check demo</h1>
+    <p class="lead">A Notari scope check returned a signed BLOCK when a GitHub pull request included an extra file, then returned a signed PASS on the same PR after the file was removed. The demo uses Notari 0.7.0 and a public test repository.</p>
+    <figure class="demo-media">
+      <video controls playsinline preload="metadata" poster="../assets/notari-demo-poster.jpg" aria-label="Notari signed scope check recording" aria-describedby="demo-caption">
+        <source src="../assets/notari-demo.mp4" type="video/mp4">
+        <track kind="captions" src="../assets/notari-demo.vtt" srclang="en" label="English" default>
+        <p><a href="../assets/notari-demo.mp4">Download the demo recording</a>.</p>
+      </video>
+      <figcaption id="demo-caption">Recorded excerpts of the two signed checks and the audit export on GitHub. <a href="#transcript">Read the walkthrough</a> or <a href="../assets/notari-demo.mp4" download>download the MP4</a>.</figcaption>
+    </figure>
+    <div class="actions">
+      <a class="button" href="../assets/notari-soc2-example.zip" download>Download the sample audit pack</a>
+      <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/pull/1">Open the demo PR on GitHub</a>
+    </div>
+
+    <section id="transcript" aria-labelledby="walkthrough-title">
+      <h2 id="walkthrough-title">Recording walkthrough</h2>
+      <ol>
+        <li>The signed task allowed edits under <code>src/ui/**</code>. The initial PR head changed <code>src/ui/banner.txt</code> and added <code>notes/demo.txt</code>, so Notari reported <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/actions/runs/47941488853">BLOCK in GitHub Actions</a> for <code>6abb5548d3ca77ace8b623a6aefa165c75d506bc</code>.</li>
+        <li>The correction removed the extra edit and kept the approved scope. Notari reran on the same PR and reported <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/actions/runs/47941739018">PASS in GitHub Actions</a> for <code>5d880f128cfa44b52cf971a7316e617920e7f474</code>.</li>
+        <li>After the corrected PR merged, the <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/actions/runs/47942067638">audit export workflow</a> collected the signed evidence for merged PRs in the requested window. The sample pack carries the PASS record for the final PR head, while the earlier BLOCK is visible in the linked run.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="verify-title">
+      <h2 id="verify-title">Verify the signed Change Passport</h2>
+      <p>Download the <a href="../assets/notari-demo-passport.json" download>PASS passport</a> and the <a href="../assets/notari-demo-gate.pub.pem" download>demo gate public key</a> to the same folder. Before the demo approval expires, run this from that folder to verify the signature against the exact passing PR head.</p>
+      <pre tabindex="0"><code>uvx notari@0.7.0 verify-passport notari-demo-passport.json \
+  --gate-key notari-demo-gate.pub.pem \
+  --head-sha 5d880f128cfa44b52cf971a7316e617920e7f474</code></pre>
+      <p>The demo approval expires at <time datetime="2026-12-14T23:04:46.717881+00:00"><code>2026-12-14T23:04:46.717881+00:00</code></time>. <code>verify-passport</code> also checks whether the approval is current. The audit pack records the historical check for its merge window.</p>
+    </section>
+
+    <section id="audit-pack" aria-labelledby="audit-pack-title">
+      <h2 id="audit-pack-title">Download the sample SOC 2 audit pack</h2>
+      <p><a href="../assets/notari-soc2-example.zip" download>Download the GitHub PR audit pack ZIP</a>. Open <code>README.md</code> in the ZIP for the coverage report and <code>manifest.json</code> for the PR heads and workflow runs. The included passport has its own signature. The ZIP and manifest are unsigned snapshots.</p>
+      <dl class="evidence-counts">
+        <div><dt>Merged PRs</dt><dd>1</dd></div>
+        <div><dt>Verified passports</dt><dd>1</dd></div>
+        <div><dt>Coverage gaps</dt><dd>0</dd></div>
+      </dl>
+      <p>The ZIP's SHA-256 is <code>0ca9e77c84f8363b8bb35cb23f81dcb371bca6dc0d87f38470c32771c17d3834</code>.</p>
+      <p>Use this example to see how a signed scope check can supplement evidence for SOC 2 change management. For your review, keep the corresponding approvals, tests, and deployment records. See <a href="../soc-2-github-evidence/">how to export evidence from your repository</a> or <a href="../ai-coding-agent-governance/">set up signed change control</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

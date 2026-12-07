@@ -10,13 +10,15 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/" aria-current="page">Agent governance</a><a href="../soc-2-github-evidence/">SOC 2 evidence</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
+  <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/" aria-current="page">Agent governance</a><a href="../soc-2-github-evidence/">SOC 2 evidence</a><a href="../github-pull-request-scope-demo/">Demo</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
   <main id="main" class="shell guide">
     <h1>AI coding agent governance on GitHub</h1>
-    <p class="lead">A person approves the file paths an agent may change. Notari checks the pull request against that scope, so a required signed check can block an edit to a deployment workflow when the task only covers UI files.</p>
+    <p class="lead">A person approves the file paths an agent may change. A required signed Notari check uses that scope as a pre-merge guardrail, so an unrelated deployment workflow edit can block a UI pull request.</p>
+    <p><a href="../github-pull-request-scope-demo/">Watch one pull request go from BLOCK to PASS</a> and download the signed result for its passing commit.</p>
 
     <h2>Set the task scope before the agent edits</h2>
     <p>Install <a href="https://pypi.org/project/notari/0.7.0/">Notari 0.7.0</a> and follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install">signed change control setup</a>. Land the perimeter and workflow on the target branch first. From the repository root, a trusted approver can sign the task with the allowed paths, an expiry, and the GitHub repository it applies to.</p>
+    <p>For a public repository, check the Actions event policy before making the check required. GitHub's default public-repository policy blocks <code>pull_request_target</code>, the event used by the signed setup. <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target">Review GitHub's event policy and security guidance</a>.</p>
     <pre><code>notari begin "Fix the banner text" \
   --scope "src/ui/**" \
   --key /path/to/approver.pem \

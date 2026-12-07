@@ -35,6 +35,7 @@
       <nav aria-label="Primary">
         <a href="ai-coding-agent-governance/">Agent governance</a>
         <a href="soc-2-github-evidence/">SOC 2 evidence</a>
+        <a href="github-pull-request-scope-demo/">Demo</a>
         <a href="https://github.com/manumarri-sudo/notari">GitHub</a>
       </nav>
     </div>
@@ -46,15 +47,18 @@
         <p class="lead">Notari brings agent governance to GitHub pull requests. A human approves the task and its allowed files, then a required signed check can block changes outside that scope before merge.</p>
         <p>With gate signing configured, reviewers get a verifiable record for the exact commit that was checked.</p>
         <div class="actions">
-          <a class="button" href="ai-coding-agent-governance/">Set up a scope check</a>
-          <a href="https://pypi.org/project/notari/">Get Notari on PyPI</a>
+          <a class="button" href="#quick-start">Try the scan</a>
+          <a href="github-pull-request-scope-demo/">Watch the signed PR check</a>
         </div>
       </div>
-      <aside class="scope" aria-labelledby="scope-title">
-        <h2 id="scope-title">A UI fix stays a UI fix</h2>
-        <p>Approve changes under <code>src/ui/**</code>. If the PR also edits <code>.github/workflows/deploy.yml</code>, the signed check can flag the extra edit before it merges.</p>
-        <p><code>notari agent-brief</code> tells the coding agent what it can change before work starts.</p>
-      </aside>
+      <section id="quick-start" class="scope quick-start" aria-labelledby="quick-start-title">
+        <h2 id="quick-start-title">Quick start</h2>
+        <p>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> on macOS or Linux, run this from a feature branch with a committed change. Use your PR's target branch in place of <code>main</code> if it differs.</p>
+        <pre tabindex="0"><code>uvx notari --version
+uvx notari scan --base main --no-passport</code></pre>
+        <p>The unsigned local scan checks added lines in your Git diff for secret patterns and flags edits to workflows and other sensitive paths. Expect <code>PASS</code> when those checks find nothing.</p>
+        <p>To enforce approved file scope on GitHub, <a href="ai-coding-agent-governance/">set up the signed check</a>.</p>
+      </section>
     </section>
     <section class="paths" aria-label="Notari guides">
       <article>
@@ -64,10 +68,12 @@
       <article>
         <h2><a href="soc-2-github-evidence/">GitHub change evidence for SOC 2</a></h2>
         <p>Export signed checks for merged PRs and see which changes have missing evidence.</p>
+        <p><a href="assets/notari-soc2-example.zip" download>Download the demo audit pack</a></p>
       </article>
     </section>
   </main>
   <footer class="shell footer">
+    <a href="https://pypi.org/project/notari/">Notari on PyPI</a>
     <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md">Security model</a>
     <a href="https://github.com/manumarri-sudo/notari/releases">Releases</a>
     <span>Open-source alpha</span>
