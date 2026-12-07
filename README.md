@@ -6,14 +6,24 @@
 # Notari keeps AI coding agent changes in scope
 
 Notari adds agent governance to GitHub pull requests by checking changes against
-the file paths a human approved for the task. If you ask an agent to fix a UI bug
-and it also edits a deployment workflow outside the approved scope, a required
-signed change control check can block the merge. With a gate signing key
-configured, reviewers get a signed Change Passport they can verify against the
-exact PR commit.
+the file paths a human approved for the task.
 
-[Set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
-or [try the local scan](https://github.com/manumarri-sudo/notari#try-the-scan) to see which changes Notari flags.
+## Quick start
+
+From a feature branch with a committed change, run these with
+[uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or Linux.
+The first command downloads Notari if needed. Use your PR's target branch in
+place of `main` if it differs.
+
+```bash
+uvx notari --version
+uvx notari scan --base main --no-passport
+# PASS if no scan checks flag the diff
+```
+
+[See what the scan checks](https://github.com/manumarri-sudo/notari#try-the-scan)
+or [set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+to enforce the approved file scope on GitHub.
 
 Read the guides to [AI coding agent governance on GitHub](https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/)
 and [GitHub change management evidence for SOC 2](https://manumarri-sudo.github.io/notari/soc-2-github-evidence/).
@@ -27,6 +37,10 @@ explain what the scan can miss and what trust the signing environment requires.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/manumarri-sudo/notari/blob/main/LICENSE)
 
 ## Signed change control
+
+If you ask an agent to fix a UI bug and it also edits a deployment workflow
+outside the approved scope, a required signed change control check can block
+the merge.
 
 Run `notari init` to generate keys, sign an initial perimeter, and write a
 workflow. Use `notari guard` to set standing boundaries, then use `notari begin`
@@ -46,14 +60,6 @@ The [Notari change control skill](https://github.com/manumarri-sudo/notari/blob/
 shows an agent how to read the scope, check its changes, and handle a finding.
 
 ## Try the scan
-
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or
-Linux, run this from a branch with a committed change. Substitute your PR's
-target branch for `main` if needed.
-
-```bash
-uvx notari scan --base main --no-passport
-```
 
 The scan flags workflow edits and checks added lines against
 26 vendor-format secret patterns. It also flags tests, CI, lockfiles, Git
