@@ -54,7 +54,7 @@
         </div>
       </div>
       <section id="quick-start" class="scope quick-start" aria-labelledby="quick-start-title">
-        <h2 id="quick-start-title">Quick start on your laptop</h2>
+        <h2 id="quick-start-title">Quick start with a local scan</h2>
         <p>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> on macOS or Linux, run this from a branch with a committed change. Use your PR’s target branch in place of <code>main</code> if it differs.</p>
         <pre tabindex="0"><code id="scan-command">uvx notari scan --base main --no-passport</code></pre>
         <div class="copy-actions">
@@ -62,7 +62,7 @@
           <span role="status"></span>
         </div>
         <p>The first run downloads Notari if needed. This local scan checks the committed diff for secret patterns and edits to sensitive files. <code>PASS</code> means it found nothing to flag.</p>
-        <p>For merge protection, <a href="ai-coding-agent-governance/">set up the signed GitHub check</a>.</p>
+        <p>To block a merge when a PR touches unapproved files, <a href="ai-coding-agent-governance/">set up the signed GitHub check</a>.</p>
       </section>
     </section>
     <section class="paths" aria-label="Notari guides">
