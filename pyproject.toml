@@ -110,6 +110,7 @@ notari = "notari.cli:app"
 [project.urls]
 Homepage = "https://github.com/manumarri-sudo/notari"
 Documentation = "https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md"
+"One-Repo Pilot" = "https://manumarri-sudo.github.io/notari/try-notari/"
 "Agent Governance Guide" = "https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/"
 "SOC 2 Evidence Guide" = "https://manumarri-sudo.github.io/notari/soc-2-github-evidence/"
 "PR Audit Evidence" = "https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md"
