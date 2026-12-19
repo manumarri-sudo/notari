@@ -63,7 +63,7 @@ secure-by-default perimeter, writes the **secure** GitHub workflow
 and gitignores your private keys. It finishes by printing your posture and the
 exact steps left to make the boundary real.
 
-Before first setup, builds with `notari init --dry-run` can show the proposed
+Before first setup, `notari init --dry-run` can show the proposed
 standing policy without writing files. Check the suggested rules against the
 work your team actually approves. If the preview lists `src/billing/**` and you
 want signed tasks to cover billing edits, select that exact rule at setup.
