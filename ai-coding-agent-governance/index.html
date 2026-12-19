@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Coding Agent Governance for GitHub Pull Requests | Notari</title>
-  <meta name="description" content="Keep AI coding agent changes within an approved file scope, require a signed GitHub change check, and verify evidence for the exact pull request commit.">
+  <title>AI Agent Governance for GitHub Pull Requests | Notari</title>
+  <meta name="description" content="Limit AI coding agents to approved files on GitHub. See a signed scope check block and then pass the same pull request, and try it in a test repo.">
   <link rel="canonical" href="https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/">
   <link rel="stylesheet" href="../site.css">
 </head>
@@ -12,9 +12,13 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/" aria-current="page">Agent governance</a><a href="../soc-2-github-evidence/">SOC 2 evidence</a><a href="../github-pull-request-scope-demo/">Demo</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
   <main id="main" class="shell guide">
-    <h1>AI coding agent governance on GitHub</h1>
-    <p class="lead">A person approves the file paths an agent may change. A required signed Notari check uses that scope as a pre-merge guardrail, so an unrelated deployment workflow edit can block a UI pull request.</p>
-    <p><a href="../github-pull-request-scope-demo/">Watch one pull request go from BLOCK to PASS</a> and download the signed result for its passing commit.</p>
+    <h1>AI coding agent guardrails for GitHub pull requests</h1>
+    <p class="lead">Approve the files an AI coding agent can change, then require a GitHub check before merge. Notari compares the pull request diff with the approved paths and can sign the verdict for the exact commit it checked.</p>
+    <p>In a test repository, the approved task was to update a banner under <code>src/ui/**</code>. The first commit also added <code>notes/demo.txt</code>, so the required check returned <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/actions/runs/47941488853">a signed BLOCK</a> and stopped the merge. The second commit removed the extra file, kept the banner diff and received <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/actions/runs/47941739018">a signed PASS</a> on the <a href="https://github.com/manumarri-sudo/notari-signed-pr-demo/pull/1">same pull request</a>.</p>
+    <div class="actions">
+      <a class="button" href="../try-notari/">Try it in one repository</a>
+      <a href="../github-pull-request-scope-demo/">Watch the check and inspect the signed result</a>
+    </div>
 
     <h2>Set the task scope before the agent edits</h2>
     <p>Install <a href="https://pypi.org/project/notari/0.7.0/">Notari 0.7.0</a> and follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install">signed change control setup</a>. Land the perimeter and workflow on the target branch first. From the repository root, a trusted approver can sign the task with the allowed paths, an expiry, and the GitHub repository it applies to.</p>
@@ -27,6 +31,7 @@
     <p>Put the signed task contract on the target branch before opening the PR. Run <code>notari agent-brief</code> from the repository root to give the agent the task, allowed paths, and standing restrictions. If the fix needs another path, ask the task owner to approve the change in scope. The <a href="https://github.com/manumarri-sudo/notari/blob/main/skills/notari-change-control/SKILL.md">Notari change control skill</a> walks a compatible agent through these steps.</p>
 
     <h2>Require the signed check on the target branch</h2>
+    <p><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub CODEOWNERS</a> routes file changes to the right reviewers, and branch protection can require their approval. Keep that review in place and use a signed task scope to define which paths the current change is allowed to touch.</p>
     <p>Run <code>notari verify --strict</code> in the trusted GitHub Actions workflow with approver keys outside the PR's control. Follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#8-ask-what-is-still-missing-for-a-real-boundary">required check setup</a> to require the status and test a blocked merge. Where available, a <a href="https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging">GitHub organization ruleset</a> can require the workflow itself.</p>
     <p>With the gate signing key configured, the official workflow can produce a signed Change Passport. Obtain the trusted gate public key from the repository owner, download the passport from the Actions run, and supply the current GitHub PR head SHA as <code>PR_HEAD_SHA</code>.</p>
     <pre><code>notari verify-passport ./passport.json \
@@ -34,6 +39,7 @@
   --head-sha "$PR_HEAD_SHA"</code></pre>
 
     <h2>Fix a finding within the approved scope</h2>
+    <p>The <a href="../#quick-start">unsigned local scan</a> flags secret patterns and changes to sensitive paths for the developer. Use the required signed GitHub check to enforce the approved paths at merge time.</p>
     <p><code>notari verify --no-open</code> gives an advisory preview for a committed candidate and produces a local passport. Use <code>notari explain</code> to read the finding or <code>notari explain --fix-prompt</code> to hand the fix to an agent. Keep unrelated work intact, then rerun the check on the updated candidate.</p>
     <p>If you need records for a set of merged changes, use the <a href="../soc-2-github-evidence/">GitHub audit evidence guide</a>. For signing boundaries and release changes, see the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md">Notari security model</a> and the <a href="https://github.com/manumarri-sudo/notari/releases/tag/v0.7.0">0.7.0 release notes</a>.</p>
   </main>

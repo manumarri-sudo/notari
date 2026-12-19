@@ -50,11 +50,8 @@
 
     <section aria-labelledby="verify-title">
       <h2 id="verify-title">Verify the signed Change Passport</h2>
-      <p>Download the <a href="../assets/notari-demo-passport.json" download>PASS passport</a> and the <a href="../assets/notari-demo-gate.pub.pem" download>demo gate public key</a> to the same folder. Before the demo approval expires, run this from that folder to verify the signature against the exact passing PR head.</p>
-      <pre tabindex="0"><code>uvx notari@0.7.0 verify-passport notari-demo-passport.json \
-  --gate-key notari-demo-gate.pub.pem \
-  --head-sha 5d880f128cfa44b52cf971a7316e617920e7f474</code></pre>
-      <p>The demo approval expires at <time datetime="2026-12-14T23:04:46.717881+00:00"><code>2026-12-14T23:04:46.717881+00:00</code></time>. <code>verify-passport</code> also checks whether the approval is current. The audit pack records the historical check for its merge window.</p>
+      <p>The original <a href="../assets/notari-demo-passport.json" download>PASS passport</a> and <a href="../assets/notari-demo-gate.pub.pem" download>demo gate public key</a> are available to inspect. The audit pack records the historical result for commit <code>5d880f128cfa44b52cf971a7316e617920e7f474</code>.</p>
+      <p>The demo approval expired on <time datetime="2026-12-14T23:04:46.717881+00:00">December 14, 2026 UTC</time>. To run exact-commit verification with a current approval, <a href="../try-notari/">try the signed scope check in a fresh local repo</a>.</p>
     </section>
 
     <section id="audit-pack" aria-labelledby="audit-pack-title">

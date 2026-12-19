@@ -2,3 +2,4 @@ https://manumarri-sudo.github.io/notari/
 https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/
 https://manumarri-sudo.github.io/notari/soc-2-github-evidence/
 https://manumarri-sudo.github.io/notari/github-pull-request-scope-demo/
+https://manumarri-sudo.github.io/notari/try-notari/

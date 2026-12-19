@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try a Signed GitHub PR Scope Check | Notari</title>
+  <meta name="description" content="Run a signed BLOCK and PASS in a fresh local Git repo, then pilot a GitHub pull request scope check or export change evidence from one repo.">
+  <link rel="canonical" href="https://manumarri-sudo.github.io/notari/try-notari/">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell nav">
+      <a class="wordmark" href="../">Notari</a>
+      <nav aria-label="Primary">
+        <a href="../ai-coding-agent-governance/">Agent governance</a>
+        <a href="../soc-2-github-evidence/">SOC 2 evidence</a>
+        <a href="../github-pull-request-scope-demo/">Demo</a>
+        <a href="./" aria-current="page">Try it</a>
+        <a href="https://github.com/manumarri-sudo/notari">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell guide">
+    <h1>Try a signed scope check in a fresh Git repo</h1>
+    <p class="lead">See an extra file trigger BLOCK, then remove it and verify PASS. The trial runs locally with disposable keys and needs no GitHub login.</p>
+    <section class="scope" aria-labelledby="run-title">
+      <h2 id="run-title">Run the local trial</h2>
+      <p>Get <a href="https://git-scm.com/install/">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for macOS or Linux. Download the script, then run it from the folder where you saved it.</p>
+      <p><a class="button" href="../assets/try-notari.sh" download>Download the trial script</a></p>
+      <pre tabindex="0"><code>bash try-notari.sh</code></pre>
+      <p>The script runs Notari 0.7.0 from PyPI and uses a new temporary folder. It keeps both signed passports there and verifies each against the commit it checked. The local keys are for the trial. For an enforced merge check, keep the private signing keys outside the coding agent’s environment.</p>
+    </section>
+
+    <section id="one-repo-pilot" aria-labelledby="pilot-title">
+      <h2 id="pilot-title">Pilot one real pull request</h2>
+      <ol>
+        <li>Choose a test or low-risk GitHub repository you can administer. Use the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install">signed setup guide</a> to connect Notari and approve a small task with the files it may change.</li>
+        <li>Open a PR for that task and check that <code>notari/change-control</code> applies to the final head commit. Verify the signed passport against that head with your trusted gate public key.</li>
+        <li>If you need audit evidence, merge the passing PR and <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md#set-up-the-github-workflow">export a pack</a> for a UTC window that includes the merge. Open the coverage report and look for the PR’s verified passport or a reason it is missing.</li>
+      </ol>
+      <p>You can <a href="../github-pull-request-scope-demo/">compare your results with a public GitHub run</a> or use the <a href="../soc-2-github-evidence/">evidence checklist</a> to collect your review, test and deployment records.</p>
+    </section>
+
+    <section aria-labelledby="feedback-title">
+      <h2 id="feedback-title">Share how far you got</h2>
+      <p>Tell us whether you reached a signed check on your own PR, exported an audit pack, or got stuck during setup. The GitHub form is public, so describe your setup without repository names, credentials, or audit files.</p>
+      <p><a href="https://github.com/manumarri-sudo/notari/issues/new?template=notari-pilot.yml">Report a pilot result on GitHub</a></p>
+    </section>
+  </main>
+</body>
+</html>

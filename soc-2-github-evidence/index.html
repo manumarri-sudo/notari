@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SOC 2 Change Management Evidence from GitHub | Notari</title>
-  <meta name="description" content="Export signed GitHub pull request scope checks for SOC 2 change management. Verify the checked commit, review evidence gaps, and pair the export with GitHub records.">
+  <title>GitHub PR Evidence for SOC 2 Change Management | Notari</title>
+  <meta name="description" content="Collect GitHub pull request evidence for SOC 2 change management. Use the approval, CI and deployment checklist and inspect a signed example audit pack.">
   <link rel="canonical" href="https://manumarri-sudo.github.io/notari/soc-2-github-evidence/">
   <link rel="stylesheet" href="../site.css">
 </head>
@@ -12,10 +12,31 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead"><div class="shell nav"><a class="wordmark" href="../">Notari</a><nav aria-label="Primary"><a href="../ai-coding-agent-governance/">Agent governance</a><a href="../soc-2-github-evidence/" aria-current="page">SOC 2 evidence</a><a href="../github-pull-request-scope-demo/">Demo</a><a href="https://github.com/manumarri-sudo/notari">GitHub</a></nav></div></header>
   <main id="main" class="shell guide">
-    <h1>SOC 2 change management evidence from GitHub</h1>
-    <p class="lead">When a reviewer samples a merged pull request, a signed Notari Change Passport can show which task scope was checked, which commit the check ran on, and the verdict. Use it as supporting evidence for change management alongside the review, test, and deployment records the reviewer requests.</p>
-    <p><a href="../assets/notari-soc2-example.zip" download>Download the example GitHub PR audit pack</a> to inspect a signed passport, the coverage report, and the manifest before configuring your repository. The <a href="../github-pull-request-scope-demo/#audit-pack">demo walkthrough</a> links each result to its GitHub run.</p>
-    <p>CC8.1 addresses how an organization authorizes, documents, tests, approves, and implements changes. The passport records Notari's scope check for a particular commit. Keep the corresponding GitHub approvals, CI results, change tickets, and deployment records in your evidence set. <a href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022">AICPA Trust Services Criteria, CC8.1</a></p>
+    <h1>Collect GitHub pull request evidence for SOC 2</h1>
+    <p class="lead">Start with the merged pull request your reviewer sampled. Use its URL to connect the change request, peer approval, CI checks and deployment, so the reviewer can follow the change from request to release.</p>
+    <p>For GitHub's own vendor SOC 2 report, follow <a href="https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/accessing-compliance-reports-for-your-organization">GitHub's compliance report instructions</a>.</p>
+
+    <h2>Evidence checklist for a sampled GitHub pull request</h2>
+    <p>Copy the checklist for each PR in the sample and use the reviewer's requested scope and period. CC8.1 addresses how an organization authorizes, documents, tests, approves, and implements changes. <a href="https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022">AICPA Trust Services Criteria, CC8.1</a></p>
+    <ul>
+      <li>Link the change request or ticket so the reviewer can see what was requested. <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">Link a GitHub issue to a PR</a></li>
+      <li>Record the PR URL, final head SHA, reviewer and approval timestamp. Check that the approval covers the revision your policy calls for. <a href="https://docs.github.com/en/pull-requests/reference/pull-request-reviews">GitHub pull request reviews</a></li>
+      <li>Link the relevant CI runs and record check results with their commit. <a href="https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs">GitHub Actions run records</a></li>
+      <li>Record the merge time and merge commit from the PR, then link the deployment record with its environment, time and deployed revision. If deployments run outside GitHub, link the record in your deployment system. <a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/view-deployment-history">GitHub deployment history</a></li>
+      <li>If you also need evidence that the diff stayed within an approved file scope, attach the signed Change Passport for the checked head SHA. Keep the approval, test and deployment records alongside it.</li>
+    </ul>
+    <p>To save the PR's identifiers and check results locally with <a href="https://cli.github.com/manual/gh_pr_view">GitHub CLI</a>, replace the PR number and repository in this command.</p>
+    <pre tabindex="0"><code>gh pr view 123 --repo owner/repo \
+  --json url,headRefOid,reviewDecision,statusCheckRollup,mergeCommit,mergedAt \
+  &gt; pr-123-evidence.json</code></pre>
+    <p>Use the PR timeline for individual approvals and your deployment record for the deployed revision. The final PR head and merge commit can differ, so keep both IDs in the evidence set.</p>
+
+    <h2>Inspect a sample signed GitHub audit pack</h2>
+    <p>The sample contains a signed Change Passport, a coverage report and a manifest for a merged PR in a test repository. The <a href="../github-pull-request-scope-demo/#audit-pack">demo walkthrough</a> links the evidence to the GitHub runs.</p>
+    <div class="actions">
+      <a class="button" href="../assets/notari-soc2-example.zip" download>Download the example audit pack</a>
+      <a href="../try-notari/">Try a one-repository pilot</a>
+    </div>
 
     <h2>Export one repository and review window</h2>
     <p>Start with a repository that runs <a href="../ai-coding-agent-governance/">signed Notari change control</a>. Install <a href="https://pypi.org/project/notari/0.7.0/">Notari 0.7.0</a> or later and obtain the trusted gate public keys from the repository owner. Set <code>GH_TOKEN</code> or <code>GITHUB_TOKEN</code> to a repository-scoped credential with read access to Actions, pull requests, and commit statuses.</p>
