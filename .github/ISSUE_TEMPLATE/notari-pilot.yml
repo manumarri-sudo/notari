@@ -32,8 +32,8 @@ body:
     attributes:
       label: Did you use Notari on a second real PR or evidence window?
       options:
-        - Yes
-        - No
+        - "Yes"
+        - "No"
         - I only ran the disposable demo
     validations:
       required: true
