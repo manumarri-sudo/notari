@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "notari"
-version = "0.7.0"
+version = "0.7.1"
 description = "Keep AI coding agents in scope on GitHub. Agent governance with signed pull request checks and audit evidence for SOC 2 change management."
 readme = "README.md"
 license = "MIT"

@@ -4,11 +4,15 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.7.1] - clearer setup and first run
+
 - Preview the proposed standing policy with `notari init --dry-run`. Use
   `--skip-detected-forbid` to omit an exact detected rule when setting up a new
   signed policy for a repository.
 - Explain a standing-policy block with the correct next step for the policy
   owner and document pairing signed scope checks with required behavior tests.
+- Put the one-command local scan and a real blocked-to-passed pull request
+  example at the top of the README.
 
 ## [0.7.0] - approved scope and signed PR evidence
 
