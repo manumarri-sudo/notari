@@ -3,30 +3,38 @@
   <img src="https://raw.githubusercontent.com/manumarri-sudo/notari/main/docs/assets/notari-mark.svg" alt="Notari logo" width="38">
 </picture>
 
-# Notari keeps AI coding agent changes in scope
+# Notari blocks AI edits to files you didn’t approve
 
-Notari adds agent governance to GitHub pull requests by checking changes against
-the file paths a human approved for the task.
+Choose the files your coding agent can change. When you make Notari’s check
+required on GitHub, edits outside those files can block the pull request from
+merging.
+
+In the [banner demo](https://github.com/manumarri-sudo/notari-signed-pr-demo/pull/1),
+the task allowed edits under `src/ui/**`. The pull request also added
+`notes/demo.txt`, so Notari blocked it. The same PR passed after the extra
+file was removed.
 
 ## Quick start
 
-From a feature branch with a committed change, run these with
-[uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or Linux.
-The first command downloads Notari if needed. Use your PR's target branch in
-place of `main` if it differs.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or
+Linux, run this from a feature branch with a committed change. The command
+fetches Notari if needed. Replace `main` with your PR’s target branch if it
+differs.
 
 ```bash
-uvx notari --version
 uvx notari scan --base main --no-passport
-# PASS if no scan checks flag the diff
 ```
 
-[See what the scan checks](https://github.com/manumarri-sudo/notari#try-the-scan)
-or [set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
-to enforce the approved file scope on GitHub.
+The unsigned local scan flags secret patterns and changes to sensitive files
+in the committed diff. Expect `PASS` when the scan finds nothing to flag.
+[See the scan results](#try-the-scan) or
+[set up the required GitHub check](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+to enforce the approved file scope before merge. Use your tests and code
+reviews to check that the change works.
 
-To see a signed BLOCK and PASS before setting up GitHub Actions, [run the
-disposable scope trial](https://manumarri-sudo.github.io/notari/try-notari/).
+[Watch the 17-second demo](https://manumarri-sudo.github.io/notari/github-pull-request-scope-demo/)
+or [try the signed check in a temporary repo](https://manumarri-sudo.github.io/notari/try-notari/)
+with no GitHub login.
 If you try it on a PR in your own repo, [share your pilot
 result](https://github.com/manumarri-sudo/notari/issues/new?template=notari-pilot.yml).
 
@@ -42,10 +50,6 @@ explain what the scan can miss and what trust the signing environment requires.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/manumarri-sudo/notari/blob/main/LICENSE)
 
 ## Signed change control
-
-If you ask an agent to fix a UI bug and it also edits a deployment workflow
-outside the approved scope, a required signed change control check can block
-the merge.
 
 Run `notari init` to generate keys, sign an initial perimeter, and write a
 workflow. Use `notari guard` to set standing boundaries, then use `notari begin`
