@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="YC5tVY9dQXRNlA6C77IKIAOYZMnNT6LGzRcBbQB9gDs">
   <title>Notari | AI Coding Agent Governance for GitHub</title>
-  <meta name="description" content="Keep AI coding agents within human-approved file scope on GitHub pull requests. Verify signed change checks and export evidence for SOC 2 change management.">
+  <meta name="description" content="Block AI coding agent edits outside approved files on GitHub pull requests. See a real PR go from blocked to passed, or try a one-command local scan.">
   <link rel="canonical" href="https://manumarri-sudo.github.io/notari/">
   <link rel="stylesheet" href="site.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Notari | AI Coding Agent Governance for GitHub">
-  <meta property="og:description" content="Check GitHub pull requests against the files a human approved for an AI coding task. Keep signed evidence for change reviews and audits.">
+  <meta property="og:description" content="Block AI edits to files you didn’t approve. Watch Notari catch an extra edit on a real GitHub pull request.">
   <meta property="og:url" content="https://manumarri-sudo.github.io/notari/">
+  <script src="copy-command.js" defer></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -44,21 +45,24 @@
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="home-title">
       <div>
-        <h1 id="home-title">Keep AI coding agent changes in scope</h1>
-        <p class="lead">Notari brings agent governance to GitHub pull requests. A human approves the task and its allowed files, then a required signed check can block changes outside that scope before merge.</p>
-        <p>With gate signing configured, reviewers get a verifiable record for the exact commit that was checked.</p>
+        <h1 id="home-title">Block AI edits to files you didn’t approve.</h1>
+        <p class="lead">You choose which files your coding agent can change. A required Notari check can block a GitHub pull request that touches anything else.</p>
+        <p>In the demo, a banner fix also added <code>notes/demo.txt</code> outside the approved folder. The check blocked that PR, and the same PR passed after the extra file was removed.</p>
         <div class="actions">
-          <a class="button" href="try-notari/">Try the signed scope check</a>
-          <a href="github-pull-request-scope-demo/">Watch the signed PR check</a>
+          <a class="button" href="github-pull-request-scope-demo/">Watch the 17-second demo</a>
+          <a href="try-notari/">Try it in a disposable repo</a>
         </div>
       </div>
       <section id="quick-start" class="scope quick-start" aria-labelledby="quick-start-title">
-        <h2 id="quick-start-title">Quick start</h2>
-        <p>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> on macOS or Linux, run this from a feature branch with a committed change. Use your PR's target branch in place of <code>main</code> if it differs.</p>
-        <pre tabindex="0"><code>uvx notari --version
-uvx notari scan --base main --no-passport</code></pre>
-        <p>The unsigned local scan checks added lines in your Git diff for secret patterns and flags edits to workflows and other sensitive paths. Expect <code>PASS</code> when those checks find nothing.</p>
-        <p>To enforce approved file scope on GitHub, <a href="ai-coding-agent-governance/">set up the signed check</a>.</p>
+        <h2 id="quick-start-title">Quick start on your laptop</h2>
+        <p>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> on macOS or Linux, run this from a branch with a committed change. Use your PR’s target branch in place of <code>main</code> if it differs.</p>
+        <pre tabindex="0"><code id="scan-command">uvx notari scan --base main --no-passport</code></pre>
+        <div class="copy-actions">
+          <button class="copy-button" type="button" data-copy="scan-command" hidden>Copy command</button>
+          <span role="status"></span>
+        </div>
+        <p>The first run downloads Notari if needed. This local scan checks the committed diff for secret patterns and edits to sensitive files. <code>PASS</code> means it found nothing to flag.</p>
+        <p>For merge protection, <a href="ai-coding-agent-governance/">set up the signed GitHub check</a>.</p>
       </section>
     </section>
     <section class="paths" aria-label="Notari guides">

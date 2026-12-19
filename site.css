@@ -53,6 +53,11 @@ li + li { margin-top: 0.35rem; }
 .scope p:last-child, .paths p:last-child { margin-bottom: 0; }
 .quick-start pre { padding: 0.75rem; background: var(--paper); }
 .quick-start pre code { font-size: 0.82rem; }
+.copy-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.85rem; }
+.copy-actions:has(button:not([hidden])) { margin-block: -0.25rem 0.9rem; }
+.copy-button { min-height: 2.25rem; padding: 0.25rem 0.65rem; border: 1px solid var(--accent); border-radius: 0.35rem; background: var(--paper); color: var(--accent-dark); font: inherit; cursor: pointer; }
+.copy-button:hover { background: var(--tint); }
+.copy-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .paths article { padding: 1.2rem; border-top: 2px solid var(--accent); background: #fff; }
 .guide { max-width: 48rem; padding-block: clamp(2rem, 5vw, 4.5rem) 0.75rem; }
