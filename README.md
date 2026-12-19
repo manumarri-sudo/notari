@@ -25,6 +25,11 @@ uvx notari scan --base main --no-passport
 or [set up signed change control](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
 to enforce the approved file scope on GitHub.
 
+To see a signed BLOCK and PASS before setting up GitHub Actions, [run the
+disposable scope trial](https://manumarri-sudo.github.io/notari/try-notari/).
+If you try it on a PR in your own repo, [share your pilot
+result](https://github.com/manumarri-sudo/notari/issues/new?template=notari-pilot.yml).
+
 Read the guides to [AI coding agent governance on GitHub](https://manumarri-sudo.github.io/notari/ai-coding-agent-governance/)
 and [GitHub change management evidence for SOC 2](https://manumarri-sudo.github.io/notari/soc-2-github-evidence/).
 

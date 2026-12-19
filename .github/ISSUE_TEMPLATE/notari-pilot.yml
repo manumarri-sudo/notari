@@ -1,0 +1,46 @@
+name: Notari pilot result
+description: Share what worked or where you got stuck while trying Notari.
+title: "[Pilot] "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Keep repository and customer names, keys, code, and audit files out of the report. Use a generic description such as a private Python repository.
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What did you want to do?
+      options:
+        - Check a coding agent's approved file scope
+        - Export GitHub pull request evidence for an audit
+        - Try both
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: How far did you get?
+      options:
+        - Stopped before the local trial finished
+        - Verified a signed verdict in the disposable local repo
+        - Started setup on a repository I use
+        - Verified a signed check on a PR in a repository I use
+        - Exported a verified audit pack from a repository I use
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Did you use Notari on a second real PR or evidence window?
+      options:
+        - Yes
+        - No
+        - I only ran the disposable demo
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What worked or blocked you?
+      description: Tell us the step you reached and what you expected. Paraphrase any private errors.
+    validations:
+      required: true
