@@ -57,16 +57,30 @@ notari --version
 
 ## 1. Set up the boundary (about 2 minutes)
 
-```bash
-cd your-repo
-notari init
-```
-
 `notari init` generates an approver keypair and a gate keypair, signs a
 secure-by-default perimeter, writes the **secure** GitHub workflow
 (`pull_request_target`, SHA-pinned, PR checked out into a data-only directory),
 and gitignores your private keys. It finishes by printing your posture and the
 exact steps left to make the boundary real.
+
+Before first setup, builds with `notari init --dry-run` can show the proposed
+standing policy without writing files. Check the suggested rules against the
+work your team actually approves. If the preview lists `src/billing/**` and you
+want signed tasks to cover billing edits, select that exact rule at setup.
+
+```bash
+cd your-repo
+notari init --dry-run
+notari init --skip-detected-forbid "src/billing/**"
+```
+
+Run `notari init` on its own to keep the proposed defaults. Repeat
+`--skip-detected-forbid` for each exact rule you choose to omit, and add
+`--dry-run` to preview that selection before signing. The new signed policy
+keeps the other detected rules and the built-in gate protections. Use
+narrow, signed task scopes for the billing work itself. On 0.7.0, use
+`notari init --forbid <glob>` with the complete set of project paths you want
+to forbid at setup.
 
 ## 2. Declare what agents may never touch
 
@@ -81,6 +95,9 @@ notari guard \
 Forbidden paths **BLOCK** unconditionally, even a signed contract cannot widen
 past them. This is your outer perimeter. (`--key` is the approver private key
 `notari init` generated; it re-signs the perimeter so the change is trusted.)
+When supplying path flags to `notari guard`, include the complete intended
+standing policy. A repository owner can also review the existing perimeter as
+a separate policy change and use `notari guard --key` to sign that policy.
 
 ## 3. Commit the boundary, THEN sign a scoped task (about 1 minute)
 
@@ -228,6 +245,11 @@ Confirm that GitHub posts a passing `notari/change-control` status on the PR
 head, then require that status on the target branch. For the blocked case,
 open a separate PR from `notari-demo-blocked` and check that the required status
 prevents the merge.
+
+Keep your peer review and application tests required alongside the scope check.
+For a task that changes a label, test any behavior the task must preserve, such
+as a delivery estimate or a fee. Run those tests in the ordinary application
+CI workflow. The signed Notari workflow inspects the candidate as data.
 
 From the passing Actions run, download the artifact named
 `notari-change-passport-<job>-<attempt>` and extract `passport.json`. A reviewer

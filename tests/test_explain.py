@@ -69,12 +69,15 @@ def test_secret_finding_maps_to_all_three_fields():
     assert "environment variable" in r["cc_prompt"]
 
 
-def test_forbidden_hit_gets_git_undo_command():
+def test_forbidden_hit_gets_git_undo_command_and_standing_policy_guidance():
     p = _passport(forbidden_hits=["src/auth/login.py"])
     (r,) = build_remediations(p)
     _assert_record(r)
     assert r["kind"] == "forbidden"
     assert "git checkout -- src/auth/login.py" in r["self_fix"]
+    assert "policy owner" in r["self_fix"]
+    assert "standing rule" in r["self_fix"]
+    assert "separate change" in r["self_fix"]
 
 
 def test_out_of_scope_references_the_task():

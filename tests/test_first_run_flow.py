@@ -18,12 +18,15 @@ hand-written version was corrected once and was still wrong.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+from notari.perimeter import GATE_TAMPER_GLOBS
 
 _NOTARI = str(Path(sys.executable).parent / "notari")
 
@@ -55,6 +58,127 @@ def fresh_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
 
 def _run(repo: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run([_NOTARI, *args], cwd=repo, env=env, capture_output=True, text=True)
+
+
+@pytest.fixture
+def repo_with_detected_paths(
+    fresh_repo: tuple[Path, dict[str, str]],
+) -> tuple[Path, dict[str, str]]:
+    repo, env = fresh_repo
+    for path, content in (
+        ("src/billing/fees.py", 'LABEL = "Fee"\nAMOUNT = 5\n'),
+        ("src/auth/README.md", "Authentication notes\n"),
+    ):
+        file = repo / path
+        file.parent.mkdir()
+        file.write_text(content)
+    _git(repo, "add", "src", env=env)
+    _git(repo, "commit", "-qm", "add application folders", env=env)
+    return repo, env
+
+
+def _assert_not_initialized(repo: Path, env: dict[str, str]) -> None:
+    assert not (repo / ".notari").exists()
+    assert not (repo / ".github").exists()
+    assert not (repo / ".gitignore").exists()
+    assert not list(Path(env["NOTARI_HOME"]).iterdir())
+
+
+def test_init_dry_run_previews_policy_without_writes(
+    repo_with_detected_paths: tuple[Path, dict[str, str]],
+) -> None:
+    repo, env = repo_with_detected_paths
+    result = _run(repo, env, "init", "--dry-run")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "src/billing/**" in result.stdout
+    assert "src/auth/**" in result.stdout
+    assert ".github/workflows/**" in result.stdout
+    _assert_not_initialized(repo, env)
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (("--skip-detected-forbid", "src/billing/*"), "No detected rule matches"),
+        (
+            ("--skip-detected-forbid", "src/billing/**", "--forbid", "src/auth/**"),
+            "complete project list",
+        ),
+    ],
+)
+def test_init_rejects_invalid_selection_before_writes(
+    repo_with_detected_paths: tuple[Path, dict[str, str]],
+    args: tuple[str, ...],
+    message: str,
+) -> None:
+    repo, env = repo_with_detected_paths
+    result = _run(repo, env, "init", *args)
+    output = result.stdout + result.stderr
+    assert result.returncode == 2, output
+    assert message in output
+    _assert_not_initialized(repo, env)
+
+
+def test_init_selected_policy_allows_signed_billing_label_change(
+    repo_with_detected_paths: tuple[Path, dict[str, str]],
+) -> None:
+    repo, env = repo_with_detected_paths
+    initialized = _run(repo, env, "init", "--skip-detected-forbid", "src/billing/**")
+    assert initialized.returncode == 0, initialized.stdout + initialized.stderr
+    policy = json.loads((repo / ".notari" / "perimeter.json").read_text())
+    assert set(policy["forbidden_paths"]) == {*GATE_TAMPER_GLOBS, "src/auth/**"}
+    assert policy["block_secrets"] is True
+    _git(repo, "add", "-A", env=env)
+    _git(repo, "commit", "-qm", "configure standing policy", env=env)
+
+    repo_id = "example/scope-demo"
+    keys = repo / ".notari" / "keys"
+    env = env | {
+        "NOTARI_REPO_ID": repo_id,
+        "NOTARI_APPROVER_PUBKEYS": (keys / "approver.pub").read_text(),
+        "NOTARI_GATE_PUBKEYS": "",
+    }
+    contract = _run(
+        repo,
+        env,
+        "begin",
+        "Clarify the fee label",
+        "--scope",
+        "src/billing/fees.py",
+        "--key",
+        str(keys / "approver.pem"),
+        "--repo",
+        repo_id,
+        "--expires-in",
+        "1",
+    )
+    assert contract.returncode == 0, contract.stdout + contract.stderr
+    _git(repo, "add", ".notari/contract.json", ".notari/contract.sig", env=env)
+    _git(repo, "commit", "-qm", "approve label edit", env=env)
+    (repo / "src" / "billing" / "fees.py").write_text('LABEL = "Service fee"\nAMOUNT = 5\n')
+    _git(repo, "add", "src/billing/fees.py", env=env)
+    _git(repo, "commit", "-qm", "clarify fee label", env=env)
+
+    checked = _run(
+        repo, env, "verify", "--strict", "--sign-key", str(keys / "gate.pem"), "--no-open"
+    )
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+    passport = repo / ".notari" / "passport.json"
+    assert json.loads(passport.read_text())["verdict"] == "PASS"
+    head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=repo, env=env, text=True
+    ).strip()
+    verified = _run(
+        repo,
+        env,
+        "verify-passport",
+        str(passport),
+        "--gate-key",
+        str(keys / "gate.pub"),
+        "--head-sha",
+        head,
+    )
+    assert verified.returncode == 0, verified.stdout + verified.stderr
 
 
 def test_init_names_every_path_it_touched(fresh_repo: tuple[Path, dict[str, str]]) -> None:
