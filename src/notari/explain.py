@@ -253,11 +253,10 @@ def build_remediations(passport: dict[str, Any]) -> list[dict[str, str]]:
             {
                 "kind": "forbidden",
                 "where": p,
-                "plain": (
-                    "This edits a protected area a human marked off-limits for automatic changes."
-                ),
+                "plain": "The standing repository policy puts this path off-limits.",
                 "self_fix": (
-                    f"Undo it: {_undo(p, base)}, or ask the project owner to approve this edit."
+                    f"To undo the edit, {_undo(p, base)}. If the task needs this path, "
+                    "ask the policy owner to review the standing rule as a separate change."
                 ),
                 "cc_prompt": (
                     f"Undo my changes to {p}; it's a protected area I wasn't allowed to touch."

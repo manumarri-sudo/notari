@@ -1210,6 +1210,16 @@ def init_cmd(
     force: Annotated[
         bool, typer.Option("--force", help="overwrite an existing perimeter / keys.")
     ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="show the proposed policy without writing files.")
+    ] = False,
+    skip_detected_forbid: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--skip-detected-forbid",
+            help="omit one exact detected forbidden pattern during setup. Repeatable.",
+        ),
+    ] = None,
 ) -> None:
     """One command to set up Change Control: keys, signed perimeter, CI workflow.
 
@@ -1231,6 +1241,44 @@ def init_cmd(
     if perimeter_mod.perimeter_path(root).exists() and not force:
         out.print("[yellow]a perimeter already exists; pass --force to overwrite.[/yellow]")
         raise typer.Exit(code=1)
+
+    skipped = set(skip_detected_forbid or ())
+    forbid_paths = tuple(forbid or ())
+    seeded: tuple[str, ...] = ()
+    if skipped and forbid_paths:
+        raise typer.BadParameter(
+            "Use this with detected rules, or supply the complete project list with --forbid.",
+            param_hint="--skip-detected-forbid",
+        )
+    if not forbid_paths:
+        detected = perimeter_mod.detect_sensitive_paths(root)
+        unknown = skipped.difference(detected)
+        if unknown:
+            raise typer.BadParameter(
+                f"No detected rule matches {', '.join(sorted(unknown))}. "
+                "Run notari init --dry-run to see the exact patterns.",
+                param_hint="--skip-detected-forbid",
+            )
+        seeded = tuple(pattern for pattern in detected if pattern not in skipped)
+        forbid_paths = seeded
+
+    per = perimeter_mod.default_perimeter(
+        allowed_paths=tuple(allow or ()),
+        forbidden_paths=forbid_paths,
+        approved_by=approved_by,
+    )
+    if dry_run:
+        out.print("Proposed initial policy")
+        out.print(
+            f"  allowed: {', '.join(per.allowed_paths) or '(anywhere not forbidden)'}", markup=False
+        )
+        out.print(f"  forbidden: {', '.join(per.forbidden_paths)}", markup=False)
+        if seeded:
+            out.print(f"  detected project rules: {', '.join(seeded)}", markup=False)
+        if skipped:
+            out.print(f"  skipped detected rules: {', '.join(sorted(skipped))}", markup=False)
+        out.print("Preview complete. No files written.")
+        return
 
     keys_dir.mkdir(parents=True, exist_ok=True)
     approvers.mkdir(parents=True, exist_ok=True)
@@ -1279,23 +1327,6 @@ def init_cmd(
             os.close(fd)
     (approvers / "human.pub").write_text(approver_pub)
 
-    # Seed real forbidden paths so the FIRST verify blocks an obviously-dangerous
-    # edit instead of passing everything. If the user named --forbid we respect
-    # exactly that; otherwise we detect sensitive dirs actually present in the
-    # repo (auth, migrations, infra, ...) and forbid those, telling them what we
-    # picked so they can edit it. Without this, an empty perimeter PASSes any
-    # non-gate path and the tool looks like it does nothing.
-    forbid_paths = tuple(forbid or ())
-    seeded: tuple[str, ...] = ()
-    if not forbid_paths:
-        seeded = perimeter_mod.detect_sensitive_paths(root)
-        forbid_paths = seeded
-
-    per = perimeter_mod.default_perimeter(
-        allowed_paths=tuple(allow or ()),
-        forbidden_paths=forbid_paths,
-        approved_by=approved_by,
-    )
     per.write(root)
     provenance_mod.sign_artifact(per.to_dict(), approver_priv, perimeter_mod.signature_path(root))
 
@@ -1319,13 +1350,16 @@ def init_cmd(
             f"your repo: [dim]{shown}[/dim]"
         )
         out.print(
-            "  [dim]edit .notari/perimeter.json to adjust, then re-sign with `notari guard`.[/dim]"
+            "  [dim]To revise a standing policy, review .notari/perimeter.json "
+            "and sign the approved policy with notari guard.[/dim]"
         )
-    elif not forbid:
+    elif not forbid and not skipped:
         out.print(
             "[yellow]note:[/yellow] no obviously-sensitive paths detected to forbid. Add your own "
             "with [bold]notari guard --forbid <glob>[/bold] so the gate blocks something real."
         )
+    if skipped:
+        out.print(f"  skipped detected rules: {', '.join(sorted(skipped))}", markup=False)
     out.print("\n[bold]To make this a real boundary, do these 3 things OFF this machine[/bold]")
     out.print(
         "[dim](a key on this laptop is readable by the agent, these move trust off-box):[/dim]"

@@ -2,6 +2,14 @@
 
 All notable changes to `notari` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Preview the proposed standing policy with `notari init --dry-run`. Use
+  `--skip-detected-forbid` to omit an exact detected rule when setting up a new
+  signed policy for a repository.
+- Explain a standing-policy block with the correct next step for the policy
+  owner and document pairing signed scope checks with required behavior tests.
+
 ## [0.7.0] - approved scope and signed PR evidence
 
 - Use `notari audit pr-pack` to export one ZIP for a GitHub repository and a UTC
