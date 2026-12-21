@@ -13,6 +13,11 @@ on:
         description: End UTC merge date, exclusive (YYYY-MM-DD)
         type: string
         required: false
+      include_today:
+        description: Include today's UTC merges (leave until blank)
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   actions: read
@@ -33,7 +38,7 @@ jobs:
         shell: bash
         run: |
           uv venv "$RUNNER_TEMP/notari-audit"
-          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" 'notari==0.7.1'
+          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" 'notari==0.8.0'
 
       - name: Collect signed PR evidence
         shell: bash
@@ -42,11 +47,20 @@ jobs:
           NOTARI_GATE_PUBKEYS: ${{ vars.NOTARI_GATE_PUBKEYS }}
           NOTARI_AUDIT_SINCE: ${{ inputs.since }}
           NOTARI_AUDIT_UNTIL: ${{ inputs.until }}
+          NOTARI_AUDIT_INCLUDE_TODAY: ${{ inputs.include_today }}
         run: |
           since="${NOTARI_AUDIT_SINCE:-$(date -u -d '30 days ago' +%F)}"
-          until="${NOTARI_AUDIT_UNTIL:-$(date -u +%F)}"
+          if [[ "$NOTARI_AUDIT_INCLUDE_TODAY" == "true" ]]; then
+            if [[ -n "$NOTARI_AUDIT_UNTIL" ]]; then
+              echo "::error::Leave the end date blank to include today's UTC merges."
+              exit 2
+            fi
+            end_args=(--include-today)
+          else
+            end_args=(--until "${NOTARI_AUDIT_UNTIL:-$(date -u +%F)}")
+          fi
           "$RUNNER_TEMP/notari-audit/bin/notari" audit pr-pack \
-            --repo "$GITHUB_REPOSITORY" --since "$since" --until "$until" \
+            --repo "$GITHUB_REPOSITORY" --since "$since" "${end_args[@]}" \
             --output "$RUNNER_TEMP/notari-pr-audit-pack-$GITHUB_RUN_ATTEMPT.zip"
 
       - name: Upload audit pack ZIP

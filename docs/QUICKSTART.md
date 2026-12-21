@@ -48,6 +48,42 @@ The rest of this guide is the signed boundary: a human states, under a signature
 the agent cannot forge, which paths the agent may touch, and CI verifies each PR
 against it.
 
+## Set up GitHub in one command
+
+Run this as a GitHub repo admin from a clean clone on the default branch, with
+`uv` and GitHub CLI installed and `gh auth login` completed.
+
+```bash
+uvx notari setup-github
+```
+
+The command previews the policy, asks before publishing, then sets up the
+signed check and audit workflows, GitHub credentials and required
+`notari/change-control` rule. If the default branch already has protection,
+land the prepared setup files through your normal PR process, update the default
+branch locally and rerun from the same clone.
+
+If GitHub's default public-repo policy blocks the workflow, use
+`uvx notari setup-github --allow-public-workflow` to add an allowance scoped to
+this signed workflow, its event and your GitHub account. Public teams can
+configure further trusted actors in GitHub's Actions event policy. For an
+existing Notari setup, use the manual instructions below.
+
+Move `.notari/keys/approver.pem` to a trusted location outside the agent's
+environment, then sign the task on its branch, commit the contract and open the PR.
+
+```bash
+uvx notari begin "Change the welcome banner" \
+  --scope "src/ui/banner.txt" --key /path/to/approver.pem \
+  --expires-in 7 --repo owner/name
+git add .notari/contract.json .notari/contract.sig
+git commit -m "Approve the banner task"
+```
+
+To omit an inferred standing restriction, use the exact
+`--skip-detected-forbid` pattern during setup. The command shows the selected
+policy before publishing.
+
 ## Install
 
 ```bash

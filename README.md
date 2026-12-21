@@ -28,7 +28,7 @@ uvx notari scan --base main --no-passport
 The unsigned local scan flags secret patterns and changes to sensitive files
 in the committed diff. Expect `PASS` when the scan finds nothing to flag.
 [See the scan results](#try-the-scan) or
-[set up the required GitHub check](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install)
+[set up the required GitHub check](https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#set-up-github-in-one-command)
 to enforce the approved file scope before merge. Use your tests and code
 reviews to check that the change works.
 

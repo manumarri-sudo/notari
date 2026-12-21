@@ -1,7 +1,7 @@
 import io
 import json
 import zipfile
-from datetime import date
+from datetime import UTC, date, datetime
 from hashlib import sha256
 
 import pytest
@@ -253,10 +253,26 @@ def test_api_error_preserves_existing_pack(tmp_path, monkeypatch, github_data):
     assert list(tmp_path.iterdir()) == [output]
 
 
-def test_cli_wires_github_export(tmp_path, monkeypatch, github_data):
+@pytest.mark.parametrize("include_today", [False, True])
+def test_cli_wires_github_export(tmp_path, monkeypatch, github_data, include_today):
     github, _, public = github_data
     output = tmp_path / "pack.zip"
     monkeypatch.setattr("notari.github_evidence.GitHubEvidence", lambda repo, token: github)
+    end_args = ["--until", UNTIL.isoformat()]
+    if include_today:
+
+        class FixedDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                assert tz is UTC
+                return cls(2026, 11, 5, 23, 59, tzinfo=tz)
+
+        monkeypatch.setattr("notari.cli.datetime", FixedDatetime)
+        github.pull_rows.append({**github.pull_rows[0], "merged_at": "2026-11-06T00:00:00Z"})
+        monkeypatch.setattr(github, "merged_pulls", GitHubEvidence.merged_pulls.__get__(github))
+        monkeypatch.setattr(github, "_pages", lambda path: iter(github.pull_rows))
+        end_args = ["--include-today"]
+
     result = CliRunner().invoke(
         app,
         [
@@ -266,8 +282,7 @@ def test_cli_wires_github_export(tmp_path, monkeypatch, github_data):
             REPO,
             "--since",
             SINCE.isoformat(),
-            "--until",
-            UNTIL.isoformat(),
+            *end_args,
             "--output",
             str(output),
         ],
@@ -275,4 +290,6 @@ def test_cli_wires_github_export(tmp_path, monkeypatch, github_data):
     )
     assert result.exit_code == 0, result.output
     assert "1/1 merged PRs verified, 0 gaps" in result.output
-    assert zipfile.is_zipfile(output)
+    with zipfile.ZipFile(output) as pack:
+        manifest = json.loads(pack.read("manifest.json"))
+        assert manifest["until"] == ("2026-11-06" if include_today else UNTIL.isoformat())
