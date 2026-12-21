@@ -4,6 +4,15 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.8.0] - GitHub setup and same-day audit evidence
+
+- Use `notari setup-github` from a repository admin's clean clone to preview the
+  policy, install the signed and audit workflows, configure their credentials
+  and add the required check.
+- Use `--include-today` or **Include today's UTC merges** in the audit workflow
+  to export the current UTC day's merges. Scheduled exports still use complete
+  UTC days.
+
 ## [0.7.1] - clearer setup and first run
 
 - Preview the proposed standing policy with `notari init --dry-run`. Use

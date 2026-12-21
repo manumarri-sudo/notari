@@ -40,7 +40,7 @@ jobs:
           test "$(git rev-parse FETCH_HEAD)" = "$PR_HEAD_SHA"
 
       - name: Scan the fetched commit
-        uses: manumarri-sudo/notari@00612dc9b48dd7fb5c91985a616ae6f46e96f962  # 0.7.1 release action
+        uses: manumarri-sudo/notari@59c87e5ae55f356c5b0e23a324d62876e4cddf4b  # 0.8.0 release action
         with:
           head-sha: ${{ github.event.pull_request.head.sha }}
           base-sha: ${{ github.event.pull_request.base.sha }}

@@ -22,7 +22,7 @@ import shlex
 import subprocess
 import sys
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -1145,7 +1145,7 @@ def check_approval_cmd(
 # every release (part of the release process); it is the SINGLE source of truth
 # shared with docs/secure-workflow.yml.
 _NOTARI_ACTION_PIN = (
-    "manumarri-sudo/notari@00612dc9b48dd7fb5c91985a616ae6f46e96f962"  # 0.7.1 release action
+    "manumarri-sudo/notari@59c87e5ae55f356c5b0e23a324d62876e4cddf4b"  # 0.8.0 release action
 )
 
 _CONSUMER_WORKFLOW = f"""\
@@ -1192,6 +1192,52 @@ jobs:
           gate-pubkeys: ${{{{ vars.NOTARI_GATE_PUBKEYS }}}}
           approver-pubkeys: ${{{{ secrets.NOTARI_APPROVER_PUBKEYS }}}}
 """
+
+
+@app.command("setup-github", rich_help_panel="Core")
+def setup_github(
+    yes: Annotated[bool, typer.Option("--yes", help="Confirm publishing setup to GitHub.")] = False,
+    allow_public_workflow: Annotated[
+        bool,
+        typer.Option(
+            "--allow-public-workflow",
+            help="Allow this signed workflow for the authenticated actor on a public repo.",
+        ),
+    ] = False,
+    skip_detected_forbid: Annotated[
+        list[str] | None,
+        typer.Option("--skip-detected-forbid", help="Omit one detected rule. Repeatable."),
+    ] = None,
+) -> None:
+    """Set up signed scope checks and audit export in your GitHub clone."""
+    from notari.contract import repo_root
+    from notari.github_install import KEY_DIR, install
+    from notari.github_setup import GitHubSetup
+
+    def confirm(setup: GitHubSetup) -> None:
+        typer.echo(f"GitHub setup for {setup.repo} on {setup.branch}.")
+        if not (root / ".notari/perimeter.json").exists():
+            init_cmd(dry_run=True, skip_detected_forbid=skip_detected_forbid)
+        typer.echo("Publishes the setup commit and configures GitHub's keys and required check.")
+        if setup.is_public and allow_public_workflow:
+            typer.echo("Allows this signed workflow for your GitHub actor only.")
+        if not yes:
+            typer.confirm("Set up Notari in this repository?", abort=True)
+
+    def initialize() -> None:
+        # init's manual GitHub instructions are replaced by this command's steps.
+        with contextlib.redirect_stdout(io.StringIO()):
+            init_cmd(skip_detected_forbid=skip_detected_forbid)
+
+    try:
+        root = repo_root()
+        setup = install(root, initialize, confirm, allow_public_workflow=allow_public_workflow)
+    except (NotariError, OSError, ValueError) as exc:
+        typer.echo(f"Could not set up Notari on GitHub. {exc}", err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(f"Required Notari check and audit workflow are ready in {setup.repo}.")
+    typer.echo(f"Store {KEY_DIR}/approver.pem off the agent's machine before handing it work.")
+    typer.echo("Sign your first task with notari begin --help, then open a pull request.")
 
 
 @app.command("init", rich_help_panel="Core")
@@ -2624,7 +2670,12 @@ def tail(
 def audit_pr_pack(
     repo: Annotated[str, typer.Option(help="GitHub repository in owner/name form.")],
     since: Annotated[str, typer.Option(help="First UTC merge date, inclusive (YYYY-MM-DD).")],
-    until: Annotated[str, typer.Option(help="End UTC merge date, exclusive (YYYY-MM-DD).")],
+    until: Annotated[
+        str | None, typer.Option(help="End UTC merge date, exclusive (YYYY-MM-DD).")
+    ] = None,
+    include_today: Annotated[
+        bool, typer.Option("--include-today", help="Include today's UTC merges instead of --until.")
+    ] = False,
     output: Annotated[Path, typer.Option(help="Destination ZIP.")] = Path(
         "notari-pr-audit-pack.zip"
     ),
@@ -2640,6 +2691,14 @@ def audit_pr_pack(
     from notari.github_evidence import GitHubEvidence
     from notari.pr_evidence import export_pack, load_gate_keys
 
+    if include_today and until is not None:
+        typer.echo("Use either --include-today or --until, not both.", err=True)
+        raise typer.Exit(2)
+    if include_today:
+        until = (datetime.now(UTC).date() + timedelta(days=1)).isoformat()
+    if until is None:
+        typer.echo("Specify --until or use --include-today.", err=True)
+        raise typer.Exit(2)
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not token:
         typer.echo("Set GH_TOKEN or GITHUB_TOKEN with read access to the repository.", err=True)

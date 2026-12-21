@@ -15,15 +15,17 @@ machine-readable manifest. Run it on demand or schedule it in GitHub Actions.
    you need to verify passports from before a rotation. Separate public PEM
    blocks with a blank line. The export workflow installs Notari from PyPI.
 3. Copy [the workflow](audit-pack-workflow.yml) to
-   `.github/workflows/notari-audit-pack.yml` on the default branch. If the
+   `.github/workflows/notari-audit-pack.yml` on the default branch. If you
+   already have an audit workflow, update it to get the new checkbox. If the
    signed workflow lives at a path other than
    `.github/workflows/notari-change-control.yml`, add `--workflow` with its path
    to the export command in the template.
 4. In **Actions → Notari PR audit pack**, choose **Run workflow** on the
-   default branch and enter the UTC dates. The start date includes merges on
-   that day and the end date excludes them. The workflow runs each Monday and
-   defaults to the last 30 complete UTC days. A blank `since` uses the date 30
-   days ago, and a blank `until` uses today's UTC date.
+   default branch. To include merges from the current UTC day, select
+   **Include today's UTC merges** and leave `until` blank. For a custom range,
+   the start date includes that day's merges and the end date excludes them.
+   The Monday schedule and the default manual run cover the last 30 complete
+   UTC days. A blank `since` starts 30 days ago in UTC.
 5. From the workflow run, download `notari-pr-audit-pack-<attempt>.zip` under
    **Artifacts**. Keep a copy in your evidence store before the artifact
    expires. [GitHub artifact retention and downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
@@ -45,6 +47,10 @@ notari audit pr-pack --repo owner/repo \
   --gate-key /path/to/trusted-gate.pub \
   --output notari-pr-audit-pack.zip
 ```
+
+To include today's UTC merges, use `--include-today` in place of `--until`.
+Keep `--since` to set the first day. The manifest records tomorrow's UTC date
+as the exclusive end of that export.
 
 ## Read the pack
 

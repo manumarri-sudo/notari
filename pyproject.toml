@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "notari"
-version = "0.7.1"
+version = "0.8.0"
 description = "Keep AI coding agents in scope on GitHub. Agent governance with signed pull request checks and audit evidence for SOC 2 change management."
 readme = "README.md"
 license = "MIT"
@@ -120,6 +120,9 @@ Issues = "https://github.com/manumarri-sudo/notari/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/notari"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"docs/audit-pack-workflow.yml" = "notari/audit-pack-workflow.yml"
 
 [tool.ruff]
 line-length = 100
