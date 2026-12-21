@@ -4,6 +4,9 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+- Add opt-in usage reports for completed scans, GitHub setups, and verified
+  audit exports, with separate internal, external, and unclassified counts.
+
 ## [0.8.0] - GitHub setup and same-day audit evidence
 
 - Use `notari setup-github` from a repository admin's clean clone to preview the

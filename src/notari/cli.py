@@ -46,6 +46,7 @@ from notari.config import (
 )
 from notari.doctor import run_doctor
 from notari.errors import NotariError
+from notari.usage_cli import usage_app
 
 app = typer.Typer(
     add_completion=False,
@@ -85,6 +86,7 @@ audit_app = typer.Typer(
     help="see what got blocked / allowed / asked.",
 )
 app.add_typer(audit_app, name="audit", rich_help_panel="Health & evidence")
+app.add_typer(usage_app, name="usage", rich_help_panel="Health & evidence")
 telemetry_app = typer.Typer(
     no_args_is_help=True,
     help="opt-in anonymous usage telemetry.",
@@ -371,6 +373,7 @@ def scan_cmd(
     """
     from notari import passport as passport_mod
     from notari import scan as scan_mod
+    from notari import usage
     from notari.contract import repo_root
 
     try:
@@ -396,6 +399,7 @@ def scan_cmd(
         out.print_json(data=passport_mod.build_passport(result))
     else:
         out.print(passport_mod.render_markdown(result))
+    usage.record("scan")
     raise typer.Exit(code=result.verdict.exit_code)
 
 
@@ -1210,6 +1214,7 @@ def setup_github(
     ] = None,
 ) -> None:
     """Set up signed scope checks and audit export in your GitHub clone."""
+    from notari import usage
     from notari.contract import repo_root
     from notari.github_install import KEY_DIR, install
     from notari.github_setup import GitHubSetup
@@ -1238,6 +1243,7 @@ def setup_github(
     typer.echo(f"Required Notari check and audit workflow are ready in {setup.repo}.")
     typer.echo(f"Store {KEY_DIR}/approver.pem off the agent's machine before handing it work.")
     typer.echo("Sign your first task with notari begin --help, then open a pull request.")
+    usage.record("github_setup")
 
 
 @app.command("init", rich_help_panel="Core")
@@ -2688,6 +2694,7 @@ def audit_pr_pack(
     ] = ".github/workflows/notari-change-control.yml",
 ) -> None:
     """Export one GitHub audit pack with verified merged-PR passports and gaps."""
+    from notari import usage
     from notari.github_evidence import GitHubEvidence
     from notari.pr_evidence import export_pack, load_gate_keys
 
@@ -2722,6 +2729,8 @@ def audit_pr_pack(
     typer.echo(
         f"{output} | {pack['verified']}/{pack['merged']} merged PRs verified, {pack['gaps']} gaps"
     )
+    if pack["verified"] > 0:
+        usage.record("audit_export")
 
 
 @audit_app.command("verify")
