@@ -24,10 +24,15 @@ npm ci
 npm test
 ```
 
-Read a one-day report with the linked owner's authenticated Vercel CLI.
+Connect the store to Development as well as Production to read reports with the
+linked owner's authenticated Vercel CLI. Keep Preview disconnected.
 
 ```sh
-vercel env run -e production -- npm run --silent report -- 1
+report_dir=$(mktemp -d)
+vercel env pull "$report_dir/vercel.env" --environment development --yes
+node --env-file="$report_dir/vercel.env" report.mjs 1
+rm -f "$report_dir/vercel.env"
+rmdir "$report_dir"
 ```
 
 The report prints only aggregate counts. It has no HTTP route and does not download

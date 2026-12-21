@@ -32,7 +32,7 @@ in the committed diff. Expect `PASS` when the scan finds nothing to flag.
 to enforce the approved file scope before merge. Use your tests and code
 reviews to check that the change works.
 
-Usage sharing is off by default. If you want to share counts of completed
+Notari sends no telemetry by default. If you want to share counts of completed
 actions, run `uvx notari usage on --cohort external`. See what is shared or how
 to turn it off in the [usage reporting guide](https://github.com/manumarri-sudo/notari/blob/main/docs/USAGE-REPORTING.md).
 
