@@ -1145,7 +1145,7 @@ def check_approval_cmd(
 # every release (part of the release process); it is the SINGLE source of truth
 # shared with docs/secure-workflow.yml.
 _NOTARI_ACTION_PIN = (
-    "manumarri-sudo/notari@c6a0e37df8ea435b9a85559439e4c61282e07a32"  # 0.8.0 release action
+    "manumarri-sudo/notari@59c87e5ae55f356c5b0e23a324d62876e4cddf4b"  # 0.8.0 release action
 )
 
 _CONSUMER_WORKFLOW = f"""\
