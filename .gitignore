@@ -56,6 +56,11 @@ coverage.xml
 .notari/passport.md
 .notari/status-fingerprint
 ~/.notari/
+usage.json
+usage.sqlite3
+usage.sqlite3-journal
+usage.sqlite3-shm
+usage.sqlite3-wal
 
 # Audit logs are user data with timestamps; keep out of source control.
 *.audit.log.jsonl
@@ -68,6 +73,10 @@ audit.log.jsonl
 .env
 .env.local
 .env.*.local
+.env.development
+.env.preview
+.env.production
+.vercel/
 *.key
 *.pem
 secrets.json

@@ -9,7 +9,7 @@ authors:
 repository-code: https://github.com/manumarri-sudo/notari
 url: https://github.com/manumarri-sudo/notari
 license: MIT
-version: 0.8.0
+version: 0.9.0
 date-released: "2026-12-20"
 keywords:
   - ai-agents

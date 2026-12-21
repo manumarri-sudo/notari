@@ -18,7 +18,9 @@ usage_app = typer.Typer(
 
 @usage_app.command("on")
 def enable(
-    endpoint: Annotated[str, typer.Option(help="Your trusted collector's full /v1/events URL.")],
+    endpoint: Annotated[
+        str, typer.Option(help="Trusted collector's HTTPS URL. Defaults to Notari's collector.")
+    ] = usage.MANAGED_ENDPOINT,
     cohort: Annotated[
         str, typer.Option(help="Self-reported group: internal, external, or unclassified.")
     ] = "unclassified",

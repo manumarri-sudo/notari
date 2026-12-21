@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
+import re
 import tempfile
 import threading
 import time
@@ -18,12 +20,14 @@ from notari.paths import default_path
 
 UsageEvent = Literal["scan", "github_setup", "audit_export"]
 
+MANAGED_ENDPOINT: Final = "https://notari-usage-collector.vercel.app/v1/events"
+INTERNAL_TOKEN_ENV: Final = "NOTARI_USAGE_INTERNAL_TOKEN"
 _COHORTS: Final = frozenset({"internal", "external", "unclassified"})
 _EVENTS: Final = frozenset({"scan", "github_setup", "audit_export"})
 _LOCAL_HOSTS: Final = frozenset({"localhost", "127.0.0.1", "::1"})
 _SCHEMA_VERSION: Final = 1
-_SOCKET_TIMEOUT_SECONDS: Final = 0.5
-_REPORT_WAIT_SECONDS: Final = 0.65
+_SOCKET_TIMEOUT_SECONDS: Final = 1.0
+_REPORT_WAIT_SECONDS: Final = 1.3
 _MAX_STATE_SIZE: Final = 4096
 
 
@@ -89,6 +93,7 @@ def configure(endpoint: str, cohort: str) -> UsageConfig:
     _validate_endpoint(endpoint)
     if cohort not in _COHORTS:
         raise ValueError("usage cohort must be internal, external, or unclassified")
+    _authorization(endpoint, cohort)
     previous = load()
     install_id = (
         previous.install_id if previous and previous.endpoint == endpoint else str(uuid.uuid4())
@@ -117,6 +122,16 @@ def disable() -> None:
     default_path("usage.json").unlink(missing_ok=True)
 
 
+def _authorization(endpoint: str, cohort: str) -> str | None:
+    """Read the maintainer credential only for the built-in internal cohort."""
+    if endpoint != MANAGED_ENDPOINT or cohort != "internal":
+        return None
+    token = os.environ.get(INTERNAL_TOKEN_ENV, "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        raise ValueError(f"Set {INTERNAL_TOKEN_ENV} for the hosted internal cohort.")
+    return f"Bearer {token}"
+
+
 def record(event: UsageEvent) -> bool:
     """Try a single direct request after a completed command."""
     config = load()
@@ -143,6 +158,7 @@ def record(event: UsageEvent) -> bool:
 def _send(config: UsageConfig, event: UsageEvent, deadline: float) -> bool:
     connection: http.client.HTTPConnection | None = None
     try:
+        authorization = _authorization(config.endpoint, config.cohort)
         target = _validate_endpoint(config.endpoint)
         host = target.hostname
         if host is None:
@@ -169,9 +185,10 @@ def _send(config: UsageConfig, event: UsageEvent, deadline: float) -> bool:
                 "event": event,
             }
         ).encode("utf-8")
-        connection.request(
-            "POST", target.path or "/", body=payload, headers={"Content-Type": "application/json"}
-        )
+        headers = {"Content-Type": "application/json"}
+        if authorization is not None:
+            headers["Authorization"] = authorization
+        connection.request("POST", target.path or "/", body=payload, headers=headers)
         with connection.getresponse() as response:
             return 200 <= response.status < 300
     except (OSError, ValueError, http.client.HTTPException):

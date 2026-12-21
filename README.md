@@ -32,6 +32,10 @@ in the committed diff. Expect `PASS` when the scan finds nothing to flag.
 to enforce the approved file scope before merge. Use your tests and code
 reviews to check that the change works.
 
+Notari sends no telemetry by default. If you want to share counts of completed
+actions, run `uvx notari usage on --cohort external`. See what is shared or how
+to turn it off in the [usage reporting guide](https://github.com/manumarri-sudo/notari/blob/main/docs/USAGE-REPORTING.md).
+
 [Watch the 17-second demo](https://manumarri-sudo.github.io/notari/github-pull-request-scope-demo/)
 or [try the signed check in a temporary repo](https://manumarri-sudo.github.io/notari/try-notari/)
 with no GitHub login.
@@ -124,10 +128,7 @@ TABLE ..."`) and downloads onto the hook's own settings file are not caught.
 Use `notari doctor` to check your setup, `notari audit show` to inspect
 recorded decisions, and `notari audit verify` to check the local audit chain.
 The chain key lives in `~/.notari/key`, readable by the user the agent runs
-as, so the log is not evidence against that agent. The CLI sends no telemetry
-by default. [Optional usage reporting](https://github.com/manumarri-sudo/notari/blob/main/docs/USAGE-REPORTING.md)
-counts completed actions from consenting installations and lets you label
-maintainer and test runs.
+as, so the log is not evidence against that agent.
 
 The [security model](https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md)
 describes rule coverage, key placement, and local-hook limits. A scan PASS describes the checks applied to

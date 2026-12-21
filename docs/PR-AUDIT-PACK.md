@@ -70,6 +70,9 @@ as the exclusive end of that export.
   GitHub. The export covers task-boundary checks, and GitHub remains the source
   for review approvals. Passports can contain task descriptions and file paths,
   so share the pack through the same channel you use for repository evidence.
+  GitHub Actions artifacts are downloadable by signed-in users with repository
+  read access. Use private repositories for audit evidence that contains
+  private changes or approvals.
 
 The exporter looks up the last `notari/change-control` status GitHub posted on
 the final PR head by merge time, then checks the linked run, passport signature

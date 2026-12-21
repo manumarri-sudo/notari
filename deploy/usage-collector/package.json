@@ -1,0 +1,8 @@
+{
+  "name": "notari-usage-collector",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "22.x"},
+  "scripts": {"test": "node --test", "report": "node report.mjs"},
+  "dependencies": {"@vercel/blob": "3.0.0"}
+}
