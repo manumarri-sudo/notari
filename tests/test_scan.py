@@ -315,6 +315,9 @@ class TestCli:
 
     def test_json_output(self, pr: Path, monkeypatch) -> None:
         monkeypatch.chdir(pr)
+        events: list[str] = []
+        monkeypatch.setattr("notari.usage.record", events.append)
         result = CliRunner().invoke(app, ["scan", "--base", "main", "--no-passport", "--json"])
         assert result.exit_code == 0
         assert json.loads(result.output)["mode"] == "scan"
+        assert events == ["scan"]

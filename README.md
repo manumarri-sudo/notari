@@ -125,7 +125,9 @@ Use `notari doctor` to check your setup, `notari audit show` to inspect
 recorded decisions, and `notari audit verify` to check the local audit chain.
 The chain key lives in `~/.notari/key`, readable by the user the agent runs
 as, so the log is not evidence against that agent. The CLI sends no telemetry
-by default.
+by default. [Optional usage reporting](https://github.com/manumarri-sudo/notari/blob/main/docs/USAGE-REPORTING.md)
+counts completed actions from consenting installations and lets you label
+maintainer and test runs.
 
 The [security model](https://github.com/manumarri-sudo/notari/blob/main/docs/SECURITY-MODEL.md)
 describes rule coverage, key placement, and local-hook limits. A scan PASS describes the checks applied to

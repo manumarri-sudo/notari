@@ -257,6 +257,8 @@ def test_api_error_preserves_existing_pack(tmp_path, monkeypatch, github_data):
 def test_cli_wires_github_export(tmp_path, monkeypatch, github_data, include_today):
     github, _, public = github_data
     output = tmp_path / "pack.zip"
+    events: list[str] = []
+    monkeypatch.setattr("notari.usage.record", events.append)
     monkeypatch.setattr("notari.github_evidence.GitHubEvidence", lambda repo, token: github)
     end_args = ["--until", UNTIL.isoformat()]
     if include_today:
@@ -290,6 +292,7 @@ def test_cli_wires_github_export(tmp_path, monkeypatch, github_data, include_tod
     )
     assert result.exit_code == 0, result.output
     assert "1/1 merged PRs verified, 0 gaps" in result.output
+    assert events == ["audit_export"]
     with zipfile.ZipFile(output) as pack:
         manifest = json.loads(pack.read("manifest.json"))
         assert manifest["until"] == ("2026-11-06" if include_today else UNTIL.isoformat())
