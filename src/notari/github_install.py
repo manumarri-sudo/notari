@@ -124,7 +124,9 @@ def _require_prepared_tree(root: Path, receipt: Path, setup: GitHubSetup, head: 
     prepared = record.get("commit")
     if (
         record.get("repo") != setup.repo
+        or record.get("repo_id") != setup.repo_id
         or record.get("branch") != setup.branch
+        or record.get("actor_id") != setup.actor_id
         or not isinstance(prepared, str)
         or not re.fullmatch(r"[0-9a-f]{40}", prepared)
     ):
@@ -139,6 +141,10 @@ def _require_prepared_tree(root: Path, receipt: Path, setup: GitHubSetup, head: 
         "The checkout does not match the prepared setup. Land its files through "
         "your normal branch rules, update the default branch here, and rerun."
     )
+
+
+def _target(setup: GitHubSetup) -> tuple[str, int, str, bool, int]:
+    return setup.repo, setup.repo_id, setup.branch, setup.is_public, setup.actor_id
 
 
 def install(
@@ -177,11 +183,24 @@ def install(
             confirm(setup)
             head = _prepared_commit(root, setup.branch, initialize)
             receipt.write_text(
-                json.dumps({"repo": setup.repo, "branch": setup.branch, "commit": head}),
+                json.dumps(
+                    {
+                        "repo": setup.repo,
+                        "repo_id": setup.repo_id,
+                        "branch": setup.branch,
+                        "actor_id": setup.actor_id,
+                        "commit": head,
+                    }
+                ),
                 encoding="utf-8",
             )
-        if setup.head_sha != head:
-            if setup.default_protected:
+        before_push = GitHubSetup.discover(root)
+        if _target(before_push) != _target(setup) or before_push.head_sha != setup.head_sha:
+            raise NotariError(
+                "The GitHub target or default branch changed during setup. Review it and rerun."
+            )
+        if before_push.head_sha != head:
+            if before_push.default_protected:
                 raise NotariError(
                     "The setup commit is ready locally. Land its files through the "
                     "existing branch rules, update this default branch, and rerun."
@@ -203,7 +222,7 @@ def install(
                     "default branch, and rerun."
                 ) from exc
         current = GitHubSetup.discover(root)
-        if (current.repo, current.branch, current.head_sha) != (setup.repo, setup.branch, head):
+        if _target(current) != _target(setup) or current.head_sha != head:
             raise NotariError(
                 "GitHub's default branch does not yet match the prepared setup commit."
             )

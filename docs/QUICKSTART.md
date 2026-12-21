@@ -61,7 +61,8 @@ The command previews the policy, asks before publishing, then sets up the
 signed check and audit workflows, GitHub credentials and required
 `notari/change-control` rule. If the default branch already has protection,
 land the prepared setup files through your normal PR process, update the default
-branch locally and rerun from the same clone.
+branch locally and rerun from the same clone. Use a merge commit if you want
+the prepared local commit to fast-forward after the PR merges.
 
 If GitHub's default public-repo policy blocks the workflow, use
 `uvx notari setup-github --allow-public-workflow` to add an allowance scoped to

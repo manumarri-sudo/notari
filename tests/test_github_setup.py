@@ -195,6 +195,22 @@ def test_setup_refuses_unexpected_secret_during_retry(setup, github, key_paths):
     assert github.writes == ["actions/variables", "NOTARI_APPROVER_PUBKEYS"]
 
 
+def test_setup_refuses_gate_secret_removed_during_retry(setup, github, key_paths, monkeypatch):
+    setup.configure_credentials(*key_paths)
+    key_paths[0].unlink()
+    read_state = type(setup)._credential_state
+
+    def remove_after_read(instance, receipt):
+        present = read_state(instance, receipt)
+        github.secrets.discard("NOTARI_GATE_KEY")
+        return present
+
+    monkeypatch.setattr(type(setup), "_credential_state", remove_after_read)
+    with pytest.raises(GitHubSetupError, match="gate secret changed"):
+        setup.configure_credentials(*key_paths, resume=True)
+    assert github.writes.count("NOTARI_GATE_KEY") == 1
+
+
 def test_public_policy_is_exact_and_does_not_replace_a_changed_policy(setup, github):
     setup.allow_public_workflow()
     setup.allow_public_workflow()

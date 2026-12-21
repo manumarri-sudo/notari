@@ -256,13 +256,12 @@ class GitHubSetup:
         ):
             raise GitHubSetupError("The setup keys do not match the recorded GitHub setup.")
         present = self._credential_state(receipt)
+        private_bytes = b""
         if _GATE not in present:
             private_bytes = gate_private.read_bytes()
             private_key = attest.load_private_key(private_bytes.decode())
             if private_key.public_key().public_bytes_raw() != gate_key.public_bytes_raw():
                 raise GitHubSetupError("The gate keypair does not match.")
-        else:
-            private_bytes = b""
         if receipt is None:
             receipt = {**identity, "attempted": []}
         for name, value in (
@@ -272,6 +271,8 @@ class GitHubSetup:
         ):
             if name in self._credential_state(receipt):
                 continue
+            if name == _GATE and not value:
+                raise GitHubSetupError("The GitHub gate secret changed during setup. Review it.")
             if name not in receipt["attempted"]:
                 receipt["attempted"].append(name)
                 self._write_receipt(receipt)

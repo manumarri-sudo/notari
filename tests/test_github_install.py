@@ -40,6 +40,8 @@ def checkout(tmp_path, monkeypatch):
         assert repo == root
         return SimpleNamespace(
             repo="fictional/checkout",
+            repo_id=10,
+            actor_id=20,
             branch="trunk",
             head_sha=git(remote, "rev-parse", "trunk"),
             is_public=True,
@@ -98,5 +100,22 @@ def test_setup_does_not_publish_when_git_filter_changes_workflow(checkout):
     result = CliRunner().invoke(app, ["setup-github", "--yes", "--allow-public-workflow"])
     assert result.exit_code == 2
     assert "while staging" in result.output
+    assert calls == ["preflight"]
+    assert git(remote, "rev-parse", "trunk") == previous
+
+
+def test_setup_notices_protection_enabled_during_confirmation(checkout, monkeypatch):
+    root, remote, calls, settings = checkout
+    previous = git(remote, "rev-parse", "trunk")
+    prepare = github_install._prepared_commit
+
+    def prepare_after_new_rule(*args):
+        settings["protected"] = True
+        return prepare(*args)
+
+    monkeypatch.setattr(github_install, "_prepared_commit", prepare_after_new_rule)
+    result = CliRunner().invoke(app, ["setup-github", "--yes", "--allow-public-workflow"])
+    assert result.exit_code == 2
+    assert "existing branch rules" in result.output
     assert calls == ["preflight"]
     assert git(remote, "rev-parse", "trunk") == previous
