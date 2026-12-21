@@ -41,7 +41,7 @@
     <section id="one-repo-pilot" aria-labelledby="pilot-title">
       <h2 id="pilot-title">Pilot one real pull request</h2>
       <ol>
-        <li>Choose a test or low-risk GitHub repository you can administer. Use the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install">signed setup guide</a> to connect Notari and approve a small task with the files it may change.</li>
+        <li>Choose a test or low-risk GitHub repository you can administer. Use the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#set-up-github-in-one-command">signed setup guide</a> to connect Notari and approve a small task with the files it may change.</li>
         <li>Open a PR for that task and check that <code>notari/change-control</code> applies to the final head commit. Verify the signed passport against that head with your trusted gate public key.</li>
         <li>If you need audit evidence, merge the passing PR and <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/PR-AUDIT-PACK.md#set-up-the-github-workflow">export a pack</a> for a UTC window that includes the merge. Open the coverage report and look for the PR’s verified passport or a reason it is missing.</li>
       </ol>

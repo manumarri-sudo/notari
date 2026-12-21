@@ -21,7 +21,7 @@
     </div>
 
     <h2>Set the task scope before the agent edits</h2>
-    <p>Install <a href="https://pypi.org/project/notari/0.7.0/">Notari 0.7.0</a> and follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#install">signed change control setup</a>. Land the perimeter and workflow on the target branch first. From the repository root, a trusted approver can sign the task with the allowed paths, an expiry, and the GitHub repository it applies to.</p>
+    <p>Run <code>uvx notari setup-github</code> as the repo admin to set up the signed check. Follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#set-up-github-in-one-command">GitHub setup guide</a> for public repositories or existing branch protection. From the repository root, a trusted approver can sign the task with the allowed paths, an expiry, and the GitHub repository it applies to.</p>
     <p>For a public repository, check the Actions event policy before making the check required. GitHub's default public-repository policy blocks <code>pull_request_target</code>, the event used by the signed setup. <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target">Review GitHub's event policy and security guidance</a>.</p>
     <pre><code>notari begin "Fix the banner text" \
   --scope "src/ui/**" \
@@ -32,7 +32,7 @@
 
     <h2>Require the signed check on the target branch</h2>
     <p><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub CODEOWNERS</a> routes file changes to the right reviewers, and branch protection can require their approval. Keep that review in place and use a signed task scope to define which paths the current change is allowed to touch.</p>
-    <p>Run <code>notari verify --strict</code> in the trusted GitHub Actions workflow with approver keys outside the PR's control. Follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#8-ask-what-is-still-missing-for-a-real-boundary">required check setup</a> to require the status and test a blocked merge. Where available, a <a href="https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging">GitHub organization ruleset</a> can require the workflow itself.</p>
+    <p>Run <code>notari verify --strict</code> in the trusted GitHub Actions workflow with approver keys outside the PR's control. Follow the <a href="https://github.com/manumarri-sudo/notari/blob/main/docs/QUICKSTART.md#set-up-github-in-one-command">required check setup</a> to require the status and test a blocked merge. Where available, a <a href="https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging">GitHub organization ruleset</a> can require the workflow itself.</p>
     <p>With the gate signing key configured, the official workflow can produce a signed Change Passport. Obtain the trusted gate public key from the repository owner, download the passport from the Actions run, and supply the current GitHub PR head SHA as <code>PR_HEAD_SHA</code>.</p>
     <pre><code>notari verify-passport ./passport.json \
   --gate-key ./trusted-gate.pub \
