@@ -4,8 +4,13 @@ All notable changes to `notari` are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.9.0] - Opt-in usage reporting
+
 - Add opt-in usage reports for completed scans, GitHub setups, and verified
-  audit exports, with separate internal, external, and unclassified counts.
+  audit exports. Usage sharing is off by default.
+- Use `notari usage on --cohort external` to opt into the hosted collector or
+  pass `--endpoint` to use your own. Hosted reports separate authenticated
+  maintainer events from self-reported outside use and unclassified events.
 
 ## [0.8.0] - GitHub setup and same-day audit evidence
 

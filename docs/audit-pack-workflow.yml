@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           uv venv "$RUNNER_TEMP/notari-audit"
-          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" 'notari==0.8.0'
+          uv pip install --python "$RUNNER_TEMP/notari-audit/bin/python" 'notari==0.9.0'
 
       - name: Collect signed PR evidence
         shell: bash

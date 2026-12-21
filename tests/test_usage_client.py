@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import stat
 import threading
 import time
@@ -153,6 +154,59 @@ def test_linked_config_does_not_enable_usage(tmp_path, monkeypatch, receiver):
 def test_unresolvable_home_does_not_break_a_completed_action(monkeypatch):
     monkeypatch.setenv("NOTARI_HOME", "~notari-nonexistent-fixture-user/usage")
     assert not usage.record("scan")
+
+
+def test_hosted_internal_opt_in_requires_credential(monkeypatch):
+    monkeypatch.delenv(usage.INTERNAL_TOKEN_ENV, raising=False)
+    with pytest.raises(ValueError, match=usage.INTERNAL_TOKEN_ENV):
+        usage.configure(usage.MANAGED_ENDPOINT, "internal")
+    assert usage.load() is None
+
+
+def test_internal_credential_only_sent_to_managed_internal_endpoint(monkeypatch):
+    token = "x" * 43
+    monkeypatch.setenv(usage.INTERNAL_TOKEN_ENV, token)
+    requests = []
+
+    class Response:
+        status = 204
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            pass
+
+    class Connection:
+        def __init__(self, host, _port, *, timeout):
+            self.host = host
+
+        def connect(self):
+            pass
+
+        def request(self, _method, _path, *, body, headers):
+            requests.append((self.host, headers, json.loads(body)))
+
+        def getresponse(self):
+            return Response()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(usage.http.client, "HTTPSConnection", Connection)
+    usage.configure(usage.MANAGED_ENDPOINT, "internal")
+    assert token not in (Path(os.environ["NOTARI_HOME"]) / "usage.json").read_text()
+    assert usage.record("scan")
+    monkeypatch.delenv(usage.INTERNAL_TOKEN_ENV)
+    assert not usage.record("scan")
+    monkeypatch.setenv(usage.INTERNAL_TOKEN_ENV, token)
+    usage.configure(usage.MANAGED_ENDPOINT, "external")
+    assert usage.record("scan")
+    usage.configure("https://collector.example/v1/events", "internal")
+    assert usage.record("scan")
+    assert [row[1].get("Authorization") for row in requests] == [f"Bearer {token}", None, None]
+    assert [row[2]["cohort"] for row in requests] == ["internal", "external", "internal"]
+    assert all(token not in json.dumps(row[2]) for row in requests)
 
 
 def test_record_sends_only_the_allowed_payload_and_ignores_proxy_settings(
